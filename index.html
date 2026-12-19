@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telefarmacia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (vía CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 transform translate-y-4 opacity-0">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toast-message">Acción completada</span>
+        </div>
+    </div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo y Título -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('catalog')">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-medical-600 text-white flex items-center justify-center shadow-md shadow-medical-600/20">
+                        <i data-lucide="stethoscope" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base md:text-lg font-bold text-slate-900 leading-tight">Telefarmacia</h1>
+                        <p class="text-[11px] md:text-xs text-medical-600 font-medium tracking-wide">Solo en Guisa y Bayamo</p>
+                    </div>
+                </div>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white text-medical-700 shadow-sm">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        Catálogo
+                    </button>
+                    <button onclick="switchTab('assistant')" id="nav-assistant" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="clipboard-plus" class="w-4 h-4"></i>
+                        Orientación Clínica
+                    </button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        Administrador
+                    </button>
+                </nav>
+
+                <!-- Botón Carrito -->
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleCart(true)" class="relative bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Carrito</span>
+                        <span id="cart-badge" class="bg-white text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full min-w-[22px] text-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navegación Móvil -->
+        <div class="md:hidden border-t border-slate-100 px-2 py-2 flex justify-around bg-slate-50">
+            <button onclick="switchTab('catalog')" id="mob-catalog" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-medical-700 bg-white shadow-sm">
+                <i data-lucide="package" class="w-4 h-4"></i>
+                Catálogo
+            </button>
+            <button onclick="switchTab('assistant')" id="mob-assistant" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="clipboard-plus" class="w-4 h-4"></i>
+                Diagnóstico
+            </button>
+            <button onclick="switchTab('admin')" id="mob-admin" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                Admin
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+        <!-- ========================================================= -->
+        <!-- VISTA 1: CATÁLOGO DE PRODUCTOS E INSUMOS                  -->
+        <!-- ========================================================= -->
+        <section id="view-catalog" class="space-y-6">
+            <!-- Banner informativo -->
+            <div class="bg-gradient-to-r from-medical-800 via-medical-700 to-medical-600 rounded-2xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div class="max-w-2xl space-y-2">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium">
+                        <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-300"></i>
+                        Envío a domicilio disponible • Tarifa fija $200 pesos
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold tracking-tight">Medicamentos e insumos quirúrgicos confiables</h2>
+                    <p class="text-medical-100 text-sm md:text-base">
+                        Suministros seleccionados y supervisados por un Cirujano General. ¿No sabes qué necesitas? Usa nuestra guía de orientación clínica indicando tus síntomas y alergias.
+                    </p>
+                </div>
+                <button onclick="switchTab('assistant')" class="shrink-0 bg-white text-medical-800 hover:bg-medical-50 px-5 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md transition-all">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                    Orientación por Diagnóstico
+                </button>
+            </div>
+
+            <!-- Barra de Búsqueda y Filtros -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Buscar medicamento, jeringa, sonda, analgésico..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 focus:bg-white transition-all">
+                </div>
+                <!-- Categorías dinámicas -->
+                <div id="category-filters" class="flex flex-wrap gap-2">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <!-- Grid de Productos -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Se llena con JS -->
+            </div>
+
+            <!-- Estado vacío -->
+            <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <i data-lucide="package-search" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                <h3 class="text-lg font-semibold text-slate-700">No se encontraron productos</h3>
+                <p class="text-sm text-slate-500 mt-1">Intenta con otra palabra clave o selecciona "Todas las categorías".</p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: ORIENTACIÓN POR DIAGNÓSTICO Y ALERGIAS           -->
+        <!-- ========================================================= -->
+        <section id="view-assistant" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-medical-50 text-medical-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="clipboard-plus" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Orientación Clínica por Diagnóstico y Alergias</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Describe tu diagnóstico, síntomas o necesidad (ej. <em>"dolor postoperatorio"</em>, <em>"curación de herida"</em>, <em>"infección"</em>, <em>"sonda urinaria"</em>) e indica tus alergias para filtrar automáticamente los medicamentos seguros.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Aviso médico importante -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-amber-900 text-xs md:text-sm">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>Aviso Médico Importante:</strong> Esta herramienta es orientativa basada en palabras clave y el catálogo disponible. <strong>Toda recomendación y pedido será revisado y validado por el Cirujano General</strong> antes de su despacho. En caso de emergencia grave (dificultad para respirar, sangrado abundante, fiebre muy alta), acude de inmediato a urgencias.
+                    </div>
+                </div>
+
+                <form onsubmit="runClinicalAssistant(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Diagnóstico, síntomas o procedimiento *
+                        </label>
+                        <textarea id="assistant-diagnosis" required rows="3" placeholder="Ejemplo: Tuve una cirugía de apéndice hace 3 días, tengo dolor leve y necesito material para curar la herida..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 focus:bg-white transition-all"></textarea>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="text-xs text-slate-500 mr-1">Sugerencias rápidas:</span>
+                            <button type="button" onclick="fillDiagnosis('Dolor postoperatorio e inflamación')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Dolor postoperatorio</button>
+                            <button type="button" onclick="fillDiagnosis('Curación de herida quirúrgica y limpieza')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Curación de herida</button>
+                            <button type="button" onclick="fillDiagnosis('Infección urinaria o retención, necesito sonda')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Sonda / Infección</button>
+                            <button type="button" onclick="fillDiagnosis('Fiebre y dolor general')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Fiebre y dolor</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Alergias conocidas (separadas por coma)
+                        </label>
+                        <input type="text" id="assistant-allergies" placeholder="Ejemplo: penicilina, ibuprofeno, aines, látex, aspirina..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition-all">
+                        <p class="text-xs text-slate-500 mt-1.5">Si eres alérgico a algún medicamento o material (ej. látex), nuestro sistema lo excluirá automáticamente de las sugerencias.</p>
+                    </div>
+
+                    <button type="submit" class="w-full sm:w-auto bg-medical-600 hover:bg-medical-700 text-white px-6 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-medical-600/20 transition-all">
+                        <i data-lucide="search-check" class="w-4 h-4"></i>
+                        Analizar y sugerir opciones seguras
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resultados del Asistente -->
+            <div id="assistant-results" class="hidden space-y-5">
+                <!-- Alerta de productos excluidos por alergias -->
+                <div id="excluded-allergies-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-900 text-sm">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold">Filtro de Seguridad por Alergias Activado</h4>
+                            <p id="excluded-allergies-text" class="mt-1 text-rose-800"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-900">Productos sugeridos para ti</h3>
+                    <span id="assistant-count" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">0 opciones</span>
+                </div>
+
+                <div id="assistant-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 3: PANEL DE ADMINISTRADOR                           -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Pantalla de Login Admin -->
+            <div id="admin-login-screen" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-5 mt-8">
+                <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-md">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
+                    <p class="text-sm text-slate-500 mt-1">Panel exclusivo para gestión de catálogo, categorías e inventario.</p>
+                </div>
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <input type="password" id="admin-password-input" placeholder="Contraseña de administrador" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-center focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl font-semibold text-sm transition-all">
+                        Ingresar al Panel
+                    </button>
+                </form>
+                <p class="text-xs text-slate-400">Solo para  <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-mono">Administradores</code></p>
+            </div>
+
+            <!-- Dashboard Admin (oculto hasta iniciar sesión) -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                <!-- Cabecera Admin -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="settings" class="w-5 h-5 text-medical-600"></i>
+                            Panel del Cirujano General
+                        </h2>
+                        <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+                            Los cambios se guardan automáticamente en este navegador. Exporta el JSON para actualizar tu repositorio en GitHub.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportCatalogJSON()" class="bg-medical-50 hover:bg-medical-100 text-medical-700 border border-medical-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Exportar JSON (GitHub)
+                        </button>
+                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            Importar JSON
+                            <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="resetToDefaultData()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Restaurar demo
+                        </button>
+                        <button onclick="handleAdminLogout()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Salir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Admin: Categorías + Formulario de Producto -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Columna Izquierda: Gestión de Categorías -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="tags" class="w-4 h-4 text-medical-600"></i>
+                            Categorías
+                        </h3>
+                        <form onsubmit="addCategory(event)" class="flex gap-2">
+                            <input type="text" id="new-category-input" placeholder="Nueva categoría..." required class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            <button type="submit" class="bg-medical-600 hover:bg-medical-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                        <ul id="admin-categories-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            <!-- Se llena con JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Columna Derecha: Formulario Agregar/Editar Producto -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 id="product-form-title" class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i>
+                                Agregar Medicamento o Insumo
+                            </h3>
+                            <button id="cancel-edit-btn" onclick="cancelEditProduct()" class="hidden text-xs text-slate-500 hover:text-slate-800 font-medium">
+                                Cancelar edición
+                            </button>
+                        </div>
+
+                        <form id="product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="hidden" id="prod-id">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del producto *</label>
+                                <input type="text" id="prod-name" required placeholder="Ej. Sonda Foley #16 o Ketorolaco 10mg" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría *</label>
+                                <select id="prod-category" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                    <!-- Se llena con JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Precio (en pesos) *</label>
+                                <input type="number" id="prod-price" required min="1" step="0.5" placeholder="Ej. 180" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            </div>
+                            <div class="flex items-end pb-1">
+                                <label class="flex items-center gap-2.5 cursor-pointer bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl w-full">
+                                    <input type="checkbox" id="prod-rx" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500">
+                                    <span class="text-sm font-medium text-slate-700">Requiere receta médica</span>
+                                </label>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción / Presentación *</label>
+                                <textarea id="prod-desc" required rows="2" placeholder="Ej. Caja con 10 tabletas. Analgésico para dolor moderado a severo..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Palabras clave diagnóstico (separadas por coma)</label>
+                                <input type="text" id="prod-keywords" placeholder="dolor, postoperatorio, inflamacion, herida" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alérgenos / Compuestos (separados por coma)</label>
+                                <input type="text" id="prod-allergens" placeholder="aines, penicilina, latex, aspirina" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm transition-all">
+                                    <i data-lucide="save" class="w-4 h-4"></i>
+                                    <span id="save-product-btn-text">Guardar Producto</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tabla de Productos Existentes -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900">Inventario Actual (<span id="admin-prod-count">0</span>)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-4 font-semibold">Producto</th>
+                                    <th class="py-3 px-4 font-semibold">Categoría</th>
+                                    <th class="py-3 px-4 font-semibold">Precio</th>
+                                    <th class="py-3 px-4 font-semibold">Receta</th>
+                                    <th class="py-3 px-4 font-semibold">Alérgenos</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-table" class="divide-y divide-slate-100">
+                                <!-- Se llena con JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-500">
+            <p>© <span id="current-year"></span> Telefarmacia Quirúrgica • Servicio supervisado por Cirujano General.</p>
+            <p class="flex items-center gap-1.5">
+                <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Costo fijo de envío a domicilio: <strong class="text-slate-700">$200 pesos</strong>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- DRAWER LATERAL DEL CARRITO DE COMPRAS Y CHECKOUT          -->
+    <!-- ========================================================= -->
+    <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden transition-opacity opacity-0"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Header Carrito -->
+        <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">Tu Pedido</h3>
+            </div>
+            <button onclick="toggleCart(false)" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Contenido scrollable -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-6">
+            <!-- Lista de items -->
+            <div id="cart-items-container" class="space-y-3">
+                <!-- Se llena con JS -->
+            </div>
+
+            <!-- Estado vacío carrito -->
+            <div id="cart-empty-state" class="text-center py-12">
+                <i data-lucide="shopping-cart" class="w-12 h-12 text-slate-200 mx-auto mb-3"></i>
+                <p class="text-slate-600 font-medium">Tu carrito está vacío</p>
+                <p class="text-xs text-slate-400 mt-1">Agrega medicamentos o insumos desde el catálogo.</p>
+            </div>
+
+            <!-- Formulario de Envío y Checkout -->
+            <form id="checkout-form" onsubmit="submitOrder(event)" class="hidden space-y-4 pt-4 border-t border-slate-200">
+                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-medical-600"></i>
+                    Datos para Envío a Domicilio
+                </h4>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
+                    <input type="text" id="order-name" required placeholder="Ej. Juan Pérez" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+                    <input type="tel" id="order-phone" required placeholder="Ej. 55 1234 5678" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección completa de entrega *</label>
+                    <textarea id="order-address" required rows="2" placeholder="Calle, número exterior/interior, colonia, referencias..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alergias o notas médicas adicionales</label>
+                    <textarea id="order-notes" rows="2" placeholder="Indica si eres alérgico a algún medicamento o si requieres factura..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer Resumen Totales -->
+        <div id="cart-footer" class="hidden p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-600">
+                    <span>Subtotal productos:</span>
+                    <span id="cart-subtotal" class="font-medium">$0.00</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="truck" class="w-3.5 h-3.5 text-medical-600"></i>
+                        Envío a domicilio (fijo):
+                    </span>
+                    <span class="font-medium">$200.00</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Total a pagar:</span>
+                    <span id="cart-total" class="text-emerald-700">$200.00</span>
+                </div>
+            </div>
+            <button type="submit" form="checkout-form" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                Confirmar Pedido
+            </button>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- MODAL RESUMEN DE PEDIDO CONFIRMADO                        -->
+    <!-- ========================================================= -->
+    <div id="order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="bg-emerald-600 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                        <i data-lucide="check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">¡Pedido Generado!</h3>
+                        <p class="text-xs text-emerald-100">Listo para enviarse al Cirujano General</p>
+                    </div>
+                </div>
+                <button onclick="closeOrderModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-sm text-slate-600">
+                    Envía este resumen por <strong>WhatsApp</strong> para validar disponibilidad, receta médica (si aplica) y coordinar la entrega a tu domicilio.
+                </p>
+                <pre id="order-summary-text" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 font-mono whitespace-pre-wrap max-h-60 overflow-y-auto"></pre>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button onclick="sendOrderWhatsApp()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        Enviar por WhatsApp
+                    </button>
+                    <button onclick="copyOrderSummary()" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copiar texto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                      -->
+    <!-- ========================================================= -->
+    <script>
+        // Constantes de configuración
+        const DELIVERY_FEE = 200;
+        const ADMIN_PASSWORD = "admin123"; // Puedes cambiar tu contraseña aquí
+        const STORAGE_KEY = "telefarmacia_cirugia_data_v1";
+        const CART_KEY = "telefarmacia_cirugia_cart_v1";
+
+        // Catálogo inicial realista precargado
+        const DEFAULT_DATA = {
+            categories: [
+                "Analgésicos",
+                "Antibióticos",
+                "Material de Curación",
+                "Jeringas y Sondas",
+                "Postoperatorio"
+            ],
+            products: [
+                {
+                    id: "p1",
+                    name: "Paracetamol 500mg (Caja c/20 tab)",
+                    category: "Analgésicos",
+                    price: 85,
+                    description: "Analgésico y antipirético seguro para control de dolor leve a moderado y fiebre. No irrita el estómago.",
+                    keywords: ["dolor", "fiebre", "cabeza", "postoperatorio", "malestar", "leve"],
+                    allergens: ["paracetamol", "acetaminofen"],
+                    requiresRx: false
+                },
+                {
+                    id: "p2",
+                    name: "Ketorolaco 10mg (Caja c/10 tab)",
+                    category: "Analgésicos",
+                    price: 120,
+                    description: "Antiinflamatorio no esteroideo (AINE) de acción rápida ideal para dolor agudo y postoperatorio.",
+                    keywords: ["dolor", "postoperatorio", "inflamacion", "agudo", "cirugia", "herida"],
+                    allergens: ["aines", "ketorolaco", "ibuprofeno", "aspirina", "naproxeno"],
+                    requiresRx: true
+                },
+                {
+                    id: "p3",
+                    name: "Amoxicilina / Ác. Clavulánico 875/125mg",
+                    category: "Antibióticos",
+                    price: 340,
+                    description: "Antibiótico de amplio espectro (Caja c/14 tabletas) para infecciones bacterianas respiratorias, urinarias o de piel.",
+                    keywords: ["infeccion", "bacteria", "urinaria", "herida infectada", "absceso", "postoperatorio"],
+                    allergens: ["penicilina", "amoxicilina", "betalactamicos"],
+                    requiresRx: true
+                },
+                {
+                    id: "p4",
+                    name: "Ciprofloxacino 500mg (Caja c/14 tab)",
+                    category: "Antibióticos",
+                    price: 290,
+                    description: "Antibiótico fluoroquinolona frecuentemente utilizado en infecciones de vías urinarias y gastrointestinales.",
+                    keywords: ["infeccion", "urinaria", "gastrointestinal", "diarrea infecciosa", "cistitis"],
+                    allergens: ["ciprofloxacino", "quinolonas", "fluoroquinolonas"],
+                    requiresRx: true
+                },
+                {
+                    id: "p5",
+                    name: "Gasas Estériles 10x10cm (Paq c/25)",
+                    category: "Material de Curación",
+                    price: 95,
+                    description: "Gasas de algodón 100% estériles, alta absorción, ideales para limpieza y cobertura de heridas quirúrgicas.",
+                    keywords: ["herida", "curacion", "limpieza", "postoperatorio", "sangrado", "cirugia"],
+                    allergens: [],
+                    requiresRx: false
+                },
+                {
+                    id: "p6",
+                    name: "Solución Salina 0.9% 500ml",
+                    category: "Material de Curación",
+                    price: 65,
+                    description: "Solución estéril de cloruro de sodio para lavado e irrigación segura de heridas sin causar ardor.",
+                    keywords: ["herida", "curacion", "lavado", "limpieza", "postoperatorio", "irrigacion"],
+                    allergens: [],
+                    requiresRx: false
+                },
+                {
+                    id: "p7",
+                    name: "Sonda Foley #16 Fr (Látex siliconizado)",
+                    category: "Jeringas y Sondas",
+                    price: 150,
+                    description: "Sonda vesical estéril de 2 vías calibre 16 Fr con balón de 5-15 ml para drenaje urinario.",
+                    keywords: ["sonda", "urinaria", "retencion", "orina", "foley", "vesical", "postoperatorio"],
+                    allergens: ["latex"],
+                    requiresRx: true
+                },
+                {
+                    id: "p8",
+                    name: "Jeringas Desechables 10ml (Paq c/10)",
+                    category: "Jeringas y Sondas",
+                    price: 110,
+                    description: "Jeringas estériles de plástico grado médico con aguja 21G x 32mm. Libre de látex.",
+                    keywords: ["jeringa", "inyeccion", "medicamento", "irrigacion", "lavado", "suero"],
+                    allergens: [],
+                    requiresRx: false
+                },
+                {
+                    id: "p9",
+                    name: "Kit de Curación Postoperatorio Básico",
+                    category: "Postoperatorio",
+                    price: 260,
+                    description: "Incluye gasas estériles, cinta micropore hipoalergénica, guantes de nitrilo (sin látex) y antiséptico.",
+                    keywords: ["curacion", "herida", "postoperatorio", "cirugia", "kit", "puntos", "cicatrizacion"],
+                    allergens: [],
+                    requiresRx: false
+                },
+                {
+                    id: "p10",
+                    name: "Faja Abdominal Postquirúrgica (Talla M/L)",
+                    category: "Postoperatorio",
+                    price: 480,
+                    description: "Faja de compresión graduada transpirable para soporte tras cirugía abdominal, hernia o apendicectomía.",
+                    keywords: ["faja", "postoperatorio", "cirugia", "abdominal", "hernia", "apendice", "soporte"],
+                    allergens: [],
+                    requiresRx: false
+                }
+            ]
+        };
+
+        // Estado de la aplicación
+        let appData = { categories: [], products: [] };
+        let cart = [];
+        let selectedCategory = "Todas";
+        let isAdminLoggedIn = false;
+        let lastOrderSummary = "";
+
+        // Inicialización
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("current-year").textContent = new Date().getFullYear();
+            loadData();
+            loadCart();
+            renderCategoryFilters();
+            renderCatalog();
+            updateCartUI();
+            lucide.createIcons();
+        });
+
+        // Cargar y guardar en localStorage
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appData = JSON.parse(saved);
+                } else {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    saveData();
+                }
+            } catch (e) {
+                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function loadCart() {
+            try {
+                const saved = localStorage.getItem(CART_KEY);
+                if (saved) cart = JSON.parse(saved);
+            } catch (e) {
+                cart = [];
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+
+        // Notificación Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+
+            msgEl.textContent = message;
+            iconEl.setAttribute("data-lucide", isError ? "alert-circle" : "check-circle");
+            iconEl.className = `w-5 h-5 ${isError ? "text-rose-400" : "text-emerald-400"}`;
+            lucide.createIcons();
+
+            toast.classList.remove("hidden");
+            setTimeout(() => {
+                toast.classList.remove("translate-y-4", "opacity-0");
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add("translate-y-4", "opacity-0");
+                setTimeout(() => toast.classList.add("hidden"), 300);
+            }, 2800);
+        }
+
+        // Cambio de pestañas
+        function switchTab(tab) {
+            const views = ["catalog", "assistant", "admin"];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                const navBtn = document.getElementById(`nav-${v}`);
+                const mobBtn = document.getElementById(`mob-${v}`);
+                if (navBtn) {
+                    navBtn.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                }
+                if (mobBtn) {
+                    mobBtn.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500";
+                }
+            });
+
+            document.getElementById(`view-${tab}`).classList.remove("hidden");
+            const activeNav = document.getElementById(`nav-${tab}`);
+            const activeMob = document.getElementById(`mob-${tab}`);
+            if (activeNav) {
+                activeNav.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white text-medical-700 shadow-sm";
+            }
+            if (activeMob) {
+                activeMob.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-medical-700 bg-white shadow-sm";
+            }
+
+            if (tab === "admin" && isAdminLoggedIn) {
+                renderAdminPanel();
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Formato moneda
+        function formatMoney(val) {
+            return "$" + Number(val).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Normalizar texto (sin acentos y minúsculas)
+        function normalizeText(str) {
+            return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // =========================================================
+        // CATÁLOGO
+        // =========================================================
+        function renderCategoryFilters() {
+            const container = document.getElementById("category-filters");
+            const allCats = ["Todas", ...appData.categories];
+            container.innerHTML = allCats.map(cat => {
+                const active = selectedCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                            active
+                                ? "bg-medical-600 text-white border-medical-600 shadow-sm"
+                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryFilters();
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const query = normalizeText(document.getElementById("search-input").value);
+            const grid = document.getElementById("products-grid");
+            const emptyState = document.getElementById("catalog-empty");
+
+            const filtered = appData.products.filter(p => {
+                const matchCat = selectedCategory === "Todas" || p.category === selectedCategory;
+                const matchQuery = !query ||
+                    normalizeText(p.name).includes(query) ||
+                    normalizeText(p.description).includes(query) ||
+                    normalizeText(p.category).includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            grid.innerHTML = filtered.map(p => createProductCardHTML(p)).join("");
+            lucide.createIcons();
+        }
+
+        function createProductCardHTML(p) {
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-[11px] font-semibold bg-medical-50 text-medical-700 px-2.5 py-1 rounded-lg">
+                                ${p.category}
+                            </span>
+                            ${p.requiresRx
+                                ? `<span class="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-lg flex items-center gap-1"><i data-lucide="file-text" class="w-3 h-3"></i> Receta</span>`
+                                : `<span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-lg">Venta libre</span>`
+                            }
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug">${p.name}</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${p.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-semibold block">Precio</span>
+                                <span class="text-xl font-bold text-slate-900">${formatMoney(p.price)}</span>
+                            </div>
+                            <div class="flex items-center bg-slate-100 rounded-xl p-1">
+                                <button onclick="changeCardQty('${p.id}', -1)" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 font-bold">-</button>
+                                <input id="qty-${p.id}" type="number" value="1" min="1" max="99" class="w-9 text-center bg-transparent text-sm font-bold focus:outline-none" readonly>
+                                <button onclick="changeCardQty('${p.id}', 1)" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 font-bold">+</button>
+                            </div>
+                        </div>
+                        <button onclick="addToCartFromCard('${p.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Agregar al carrito
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function changeCardQty(id, delta) {
+            const input = document.getElementById(`qty-${id}`);
+            if (!input) return;
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            if (val > 99) val = 99;
+            input.value = val;
+        }
+
+        function addToCartFromCard(id) {
+            const input = document.getElementById(`qty-${id}`);
+            const qty = input ? parseInt(input.value) || 1 : 1;
+            addToCart(id, qty);
+            if (input) input.value = 1;
+        }
+
+        // =========================================================
+        // ORIENTACIÓN POR DIAGNÓSTICO Y ALERGIAS
+        // =========================================================
+        function fillDiagnosis(text) {
+            document.getElementById("assistant-diagnosis").value = text;
+        }
+
+        function runClinicalAssistant(e) {
+            e.preventDefault();
+            const diagnosisRaw = document.getElementById("assistant-diagnosis").value;
+            const allergiesRaw = document.getElementById("assistant-allergies").value;
+
+            const diagNorm = normalizeText(diagnosisRaw);
+            const allergyTokens = allergiesRaw
+                .split(",")
+                .map(s => normalizeText(s.trim()))
+                .filter(Boolean);
+
+            const excludedByAllergy = [];
+            const suggested = [];
+
+            appData.products.forEach(p => {
+                // 1. Verificar alergias
+                const prodAllergens = (p.allergens || []).map(a => normalizeText(a));
+                const prodNameNorm = normalizeText(p.name);
+                const hasAllergyMatch = allergyTokens.some(token =>
+                    prodAllergens.some(pa => pa.includes(token) || token.includes(pa)) ||
+                    prodNameNorm.includes(token)
+                );
+
+                // 2. Verificar coincidencia con diagnóstico
+                const keywords = (p.keywords || []).map(k => normalizeText(k));
+                const matchesDiagnosis = keywords.some(k => k && diagNorm.includes(k)) ||
+                    diagNorm.split(/\s+/).some(word => word.length > 3 && (
+                        normalizeText(p.name).includes(word) ||
+                        normalizeText(p.description).includes(word)
+                    ));
+
+                if (matchesDiagnosis) {
+                    if (hasAllergyMatch) {
+                        excludedByAllergy.push(p.name);
+                    } else {
+                        suggested.push(p);
+                    }
+                }
+            });
+
+            const resultsSection = document.getElementById("assistant-results");
+            const excludedBox = document.getElementById("excluded-allergies-box");
+            const excludedText = document.getElementById("excluded-allergies-text");
+            const grid = document.getElementById("assistant-grid");
+            const countBadge = document.getElementById("assistant-count");
+
+            resultsSection.classList.remove("hidden");
+
+            if (excludedByAllergy.length > 0) {
+                excludedBox.classList.remove("hidden");
+                excludedText.textContent = `Por tu seguridad y las alergias que indicaste, se excluyeron automáticamente: ${excludedByAllergy.join(", ")}.`;
+            } else {
+                excludedBox.classList.add("hidden");
+            }
+
+            countBadge.textContent = `${suggested.length} opción${suggested.length === 1 ? "" : "es"}`;
+
+            if (suggested.length === 0) {
+                grid.innerHTML = `
+                    <div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center">
+                        <i data-lucide="info" class="w-10 h-10 text-medical-500 mx-auto mb-2"></i>
+                        <h4 class="font-bold text-slate-800">No encontramos coincidencias exactas seguras</h4>
+                        <p class="text-sm text-slate-500 mt-1">Te recomendamos explorar el catálogo completo o realizar tu pedido con una nota para que el Cirujano General te oriente personalmente.</p>
+                        <button onclick="switchTab('catalog')" class="mt-4 bg-medical-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Ver catálogo</button>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = suggested.map(p => createProductCardHTML(p)).join("");
+            }
+
+            lucide.createIcons();
+            resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // =========================================================
+        // CARRITO Y CHECKOUT
+        // =========================================================
+        function addToCart(productId, qty = 1) {
+            const product = appData.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                cart.push({ id: productId, qty });
+            }
+
+            saveCart();
+            updateCartUI();
+            showToast(`${product.name} agregado al carrito`);
+        }
+
+        function updateCartItemQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            saveCart();
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        function toggleCart(open) {
+            const backdrop = document.getElementById("cart-backdrop");
+            const drawer = document.getElementById("cart-drawer");
+
+            if (open) {
+                backdrop.classList.remove("hidden");
+                setTimeout(() => {
+                    backdrop.classList.remove("opacity-0");
+                    drawer.classList.remove("translate-x-full");
+                }, 10);
+            } else {
+                backdrop.classList.add("opacity-0");
+                drawer.classList.add("translate-x-full");
+                setTimeout(() => {
+                    backdrop.classList.add("hidden");
+                }, 300);
+            }
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById("cart-badge");
+            const container = document.getElementById("cart-items-container");
+            const emptyState = document.getElementById("cart-empty-state");
+            const checkoutForm = document.getElementById("checkout-form");
+            const footer = document.getElementById("cart-footer");
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            badge.textContent = totalItems;
+
+            if (cart.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                checkoutForm.classList.add("hidden");
+                footer.classList.add("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            checkoutForm.classList.remove("hidden");
+            footer.classList.remove("hidden");
+
+            let subtotal = 0;
+            container.innerHTML = cart.map(item => {
+                const p = appData.products.find(prod => prod.id === item.id);
+                if (!p) return "";
+                const lineTotal = p.price * item.qty;
+                subtotal += lineTotal;
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h5 class="text-sm font-bold text-slate-900 truncate">${p.name}</h5>
+                            <p class="text-xs text-slate-500">${formatMoney(p.price)} c/u</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button onclick="updateCartItemQty('${p.id}', -1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-xs font-bold hover:bg-slate-100">-</button>
+                                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                                <button onclick="updateCartItemQty('${p.id}', 1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-xs font-bold hover:bg-slate-100">+</button>
+                            </div>
+                        </div>
+                        <div class="text-right flex flex-col items-end gap-2">
+                            <span class="text-sm font-bold text-slate-900">${formatMoney(lineTotal)}</span>
+                            <button onclick="removeFromCart('${p.id}')" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-colors" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("cart-subtotal").textContent = formatMoney(subtotal);
+            document.getElementById("cart-total").textContent = formatMoney(subtotal + DELIVERY_FEE);
+            lucide.createIcons();
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById("order-name").value.trim();
+            const phone = document.getElementById("order-phone").value.trim();
+            const address = document.getElementById("order-address").value.trim();
+            const notes = document.getElementById("order-notes").value.trim();
+
+            let subtotal = 0;
+            const lines = cart.map(item => {
+                const p = appData.products.find(prod => prod.id === item.id);
+                if (!p) return "";
+                const lt = p.price * item.qty;
+                subtotal += lt;
+                return `• ${item.qty}x ${p.name} — ${formatMoney(lt)}`;
+            }).filter(Boolean);
+
+            const total = subtotal + DELIVERY_FEE;
+
+            lastOrderSummary =
+`🏥 *NUEVO PEDIDO - TELEFARMACIA QUIRÚRGICA*
+----------------------------------
+👤 *Paciente:* ${name}
+📱 *Teléfono:* ${phone}
+📍 *Dirección de entrega:* ${address}
+📝 *Alergias / Notas:* ${notes || "Ninguna especificada"}
+
+🛒 *Productos solicitados:*
+${lines.join("\n")}
+
+💵 Subtotal: ${formatMoney(subtotal)}
+🚚 Envío a domicilio: ${formatMoney(DELIVERY_FEE)}
+✅ *TOTAL A PAGAR: ${formatMoney(total)}*
+----------------------------------
+_Pedido sujeto a validación médica por el Cirujano General._`;
+
+            document.getElementById("order-summary-text").textContent = lastOrderSummary;
+            toggleCart(false);
+            document.getElementById("order-modal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeOrderModal() {
+            document.getElementById("order-modal").classList.add("hidden");
+        }
+
+        const WHATSAPP_PHONE = "5354086283"; // Reemplaza con tu código de país + número (sin +, espacios ni guiones)
+
+function sendOrderWhatsApp() {
+    const phone = WHATSAPP_PHONE.replace(/\D/g, "");
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(lastOrderSummary)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+
+    closeOrderModal();
+    cart = [];
+    saveCart();
+    updateCartUI();
+}
+
+
+        function copyOrderSummary() {
+            const textarea = document.createElement("textarea");
+            textarea.value = lastOrderSummary;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+            showToast("Resumen copiado al portapapeles");
+        }
+
+        // =========================================================
+        // PANEL DE ADMINISTRADOR
+        // =========================================================
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById("admin-password-input").value;
+            if (pass === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById("admin-login-screen").classList.add("hidden");
+                document.getElementById("admin-dashboard").classList.remove("hidden");
+                document.getElementById("admin-password-input").value = "";
+                renderAdminPanel();
+                showToast("Bienvenido, Doctor");
+            } else {
+                showToast("Contraseña incorrecta", true);
+            }
+        }
+
+        function handleAdminLogout() {
+            isAdminLoggedIn = false;
+            document.getElementById("admin-dashboard").classList.add("hidden");
+            document.getElementById("admin-login-screen").classList.remove("hidden");
+        }
+
+        function renderAdminPanel() {
+            renderAdminCategories();
+            renderAdminProductCategorySelect();
+            renderAdminProductsTable();
+            lucide.createIcons();
+        }
+
+        // Categorías Admin
+        function renderAdminCategories() {
+            const list = document.getElementById("admin-categories-list");
+            list.innerHTML = appData.categories.map((cat, idx) => `
+                <li class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-sm">
+                    <span class="font-medium text-slate-700 truncate">${cat}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="renameCategory(${idx})" class="p-1.5 text-slate-500 hover:text-medical-600 rounded-lg hover:bg-white" title="Renombrar">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteCategory(${idx})" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-white" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </li>
+            `).join("");
+        }
+
+        function renderAdminProductCategorySelect() {
+            const select = document.getElementById("prod-category");
+            const currentVal = select.value;
+            select.innerHTML = appData.categories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+            if (appData.categories.includes(currentVal)) select.value = currentVal;
+        }
+
+        function addCategory(e) {
+            e.preventDefault();
+            const input = document.getElementById("new-category-input");
+            const name = input.value.trim();
+            if (!name) return;
+            if (appData.categories.includes(name)) {
+                showToast("Esa categoría ya existe", true);
+                return;
+            }
+            appData.categories.push(name);
+            input.value = "";
+            saveData();
+            renderAdminPanel();
+            renderCategoryFilters();
+            showToast("Categoría agregada");
+        }
+
+        function renameCategory(idx) {
+            const oldName = appData.categories[idx];
+            const newName = prompt(`Renombrar categoría "${oldName}" a:`, oldName);
+            if (!newName || !newName.trim() || newName.trim() === oldName) return;
+            const trimmed = newName.trim();
+            appData.categories[idx] = trimmed;
+            appData.products.forEach(p => {
+                if (p.category === oldName) p.category = trimmed;
+            });
+            if (selectedCategory === oldName) selectedCategory = trimmed;
+            saveData();
+            renderAdminPanel();
+            renderCategoryFilters();
+            renderCatalog();
+            showToast("Categoría renombrada");
+        }
+
+        function deleteCategory(idx) {
+            const cat = appData.categories[idx];
+            const inUse = appData.products.some(p => p.category === cat);
+            if (inUse) {
+                showToast("No puedes eliminar una categoría con productos asignados", true);
+                return;
+            }
+            appData.categories.splice(idx, 1);
+            if (selectedCategory === cat) selectedCategory = "Todas";
+            saveData();
+            renderAdminPanel();
+            renderCategoryFilters();
+            showToast("Categoría eliminada");
+        }
+
+        // Productos Admin
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById("prod-id").value;
+            const name = document.getElementById("prod-name").value.trim();
+            const category = document.getElementById("prod-category").value;
+            const price = parseFloat(document.getElementById("prod-price").value);
+            const description = document.getElementById("prod-desc").value.trim();
+            const requiresRx = document.getElementById("prod-rx").checked;
+            const keywords = document.getElementById("prod-keywords").value.split(",").map(s => s.trim()).filter(Boolean);
+            const allergens = document.getElementById("prod-allergens").value.split(",").map(s => s.trim()).filter(Boolean);
+
+            if (id) {
+                const idx = appData.products.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    appData.products[idx] = { id, name, category, price, description, requiresRx, keywords, allergens };
+                }
+                showToast("Producto actualizado");
+            } else {
+                const newId = "p" + Date.now();
+                appData.products.unshift({ id: newId, name, category, price, description, requiresRx, keywords, allergens });
+                showToast("Producto agregado al catálogo");
+            }
+
+            cancelEditProduct();
+            saveData();
+            renderAdminPanel();
+            renderCatalog();
+        }
+
+        function editProduct(id) {
+            const p = appData.products.find(prod => prod.id === id);
+            if (!p) return;
+            document.getElementById("prod-id").value = p.id;
+            document.getElementById("prod-name").value = p.name;
+            document.getElementById("prod-category").value = p.category;
+            document.getElementById("prod-price").value = p.price;
+            document.getElementById("prod-desc").value = p.description;
+            document.getElementById("prod-rx").checked = !!p.requiresRx;
+            document.getElementById("prod-keywords").value = (p.keywords || []).join(", ");
+            document.getElementById("prod-allergens").value = (p.allergens || []).join(", ");
+
+            document.getElementById("product-form-title").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-medical-600"></i> Editar Producto`;
+            document.getElementById("save-product-btn-text").textContent = "Actualizar Producto";
+            document.getElementById("cancel-edit-btn").classList.remove("hidden");
+            lucide.createIcons();
+            document.getElementById("product-form").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function cancelEditProduct() {
+            document.getElementById("product-form").reset();
+            document.getElementById("prod-id").value = "";
+            document.getElementById("product-form-title").innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i> Agregar Medicamento o Insumo`;
+            document.getElementById("save-product-btn-text").textContent = "Guardar Producto";
+            document.getElementById("cancel-edit-btn").classList.add("hidden");
+            lucide.createIcons();
+        }
+
+        function deleteProduct(id) {
+            appData.products = appData.products.filter(p => p.id !== id);
+            cart = cart.filter(i => i.id !== id);
+            saveData();
+            saveCart();
+            updateCartUI();
+            renderAdminPanel();
+            renderCatalog();
+            showToast("Producto eliminado");
+        }
+
+        function renderAdminProductsTable() {
+            const tbody = document.getElementById("admin-products-table");
+            document.getElementById("admin-prod-count").textContent = appData.products.length;
+
+            tbody.innerHTML = appData.products.map(p => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3 px-4 font-semibold text-slate-900">${p.name}</td>
+                    <td class="py-3 px-4"><span class="text-xs bg-medical-50 text-medical-700 px-2 py-0.5 rounded-lg font-medium">${p.category}</span></td>
+                    <td class="py-3 px-4 font-medium">${formatMoney(p.price)}</td>
+                    <td class="py-3 px-4">${p.requiresRx ? '<span class="text-xs text-amber-700 font-semibold">Sí</span>' : '<span class="text-xs text-slate-400">No</span>'}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${(p.allergens || []).length ? p.allergens.join(", ") : "—"}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="editProduct('${p.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1" title="Editar">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        // Exportar / Importar JSON para GitHub Pages
+        function exportCatalogJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+            const a = document.createElement("a");
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "catalogo-telefarmacia.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("Archivo JSON descargado");
+        }
+
+        function importCatalogJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.categories) && Array.isArray(parsed.products)) {
+                        appData = parsed;
+                        saveData();
+                        renderCategoryFilters();
+                        renderCatalog();
+                        renderAdminPanel();
+                        showToast("Catálogo importado correctamente");
+                    } else {
+                        showToast("El archivo JSON no tiene el formato válido", true);
+                    }
+                } catch (err) {
+                    showToast("Error al leer el archivo JSON", true);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function resetToDefaultData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            selectedCategory = "Todas";
+            renderCategoryFilters();
+            renderCatalog();
+            renderAdminPanel();
+            showToast("Catálogo demo restaurado");
+        }
+    </script>
+</body>
+</html>
