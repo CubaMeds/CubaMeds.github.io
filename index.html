@@ -87,9 +87,9 @@
                         <i data-lucide="package" class="w-4 h-4"></i>
                         Catálogo
                     </button>
-                    <button onclick="switchTab('assistant')" id="nav-assistant" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
-                        <i data-lucide="clipboard-plus" class="w-4 h-4"></i>
-                        Orientación Clínica
+                    <button onclick="switchTab('services')" id="nav-services" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                        Servicios
                     </button>
                     <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -114,9 +114,9 @@
                 <i data-lucide="package" class="w-4 h-4"></i>
                 Catálogo
             </button>
-            <button onclick="switchTab('assistant')" id="mob-assistant" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500">
-                <i data-lucide="clipboard-plus" class="w-4 h-4"></i>
-                Diagnóstico
+            <button onclick="switchTab('services')" id="mob-services" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500">
+                <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                Servicios
             </button>
             <button onclick="switchTab('admin')" id="mob-admin" class="mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -141,12 +141,12 @@
                     </div>
                     <h2 class="text-2xl md:text-3xl font-bold tracking-tight">Medicamentos e insumos quirúrgicos confiables</h2>
                     <p class="text-medical-100 text-sm md:text-base">
-                        Suministros seleccionados y supervisados por un Cirujano General. ¿No sabes qué necesitas? Usa nuestra guía de orientación clínica indicando tus síntomas y alergias.
+                        Suministros seleccionados y supervisados por un Cirujano General. Además, consulta nuestros servicios de salud a domicilio disponibles en Guisa y Bayamo.
                     </p>
                 </div>
-                <button onclick="switchTab('assistant')" class="shrink-0 bg-white text-medical-800 hover:bg-medical-50 px-5 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md transition-all">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
-                    Orientación por Diagnóstico
+                <button onclick="switchTab('services')" class="shrink-0 bg-white text-medical-800 hover:bg-medical-50 px-5 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md transition-all">
+                    <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i>
+                    Ver Servicios de Salud
                 </button>
             </div>
 
@@ -176,81 +176,33 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VISTA 2: ORIENTACIÓN POR DIAGNÓSTICO Y ALERGIAS           -->
+        <!-- VISTA 2: SERVICIOS DE SALUD                               -->
         <!-- ========================================================= -->
-        <section id="view-assistant" class="hidden space-y-6 max-w-4xl mx-auto">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-6">
+        <section id="view-services" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
                 <div class="flex items-start gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-medical-50 text-medical-600 flex items-center justify-center shrink-0">
-                        <i data-lucide="clipboard-plus" class="w-6 h-6"></i>
+                        <i data-lucide="heart-pulse" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Orientación Clínica por Diagnóstico y Alergias</h2>
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Servicios de Salud</h2>
                         <p class="text-sm text-slate-600 mt-1">
-                            Describe tu diagnóstico, síntomas o necesidad (ej. <em>"dolor postoperatorio"</em>, <em>"curación de herida"</em>, <em>"infección"</em>, <em>"sonda urinaria"</em>) e indica tus alergias para filtrar automáticamente los medicamentos seguros.
+                            Atención profesional y procedimientos médicos supervisados por un Cirujano General. Puedes agregar cualquier servicio a tu carrito para solicitarlo junto con tus medicamentos o de forma independiente.
                         </p>
                     </div>
                 </div>
-
-                <!-- Aviso médico importante -->
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-amber-900 text-xs md:text-sm">
-                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-                    <div>
-                        <strong>Aviso Médico Importante:</strong> Esta herramienta es orientativa basada en palabras clave y el catálogo disponible. <strong>Toda recomendación y pedido será revisado y validado por el Cirujano General</strong> antes de su despacho. En caso de emergencia grave (dificultad para respirar, sangrado abundante, fiebre muy alta), acude de inmediato a urgencias.
-                    </div>
-                </div>
-
-                <form onsubmit="runClinicalAssistant(event)" class="space-y-5">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Diagnóstico, síntomas o procedimiento *
-                        </label>
-                        <textarea id="assistant-diagnosis" required rows="3" placeholder="Ejemplo: Tuve una cirugía de apéndice hace 3 días, tengo dolor leve y necesito material para curar la herida..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 focus:bg-white transition-all"></textarea>
-                        <div class="flex flex-wrap gap-1.5 mt-2">
-                            <span class="text-xs text-slate-500 mr-1">Sugerencias rápidas:</span>
-                            <button type="button" onclick="fillDiagnosis('Dolor postoperatorio e inflamación')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Dolor postoperatorio</button>
-                            <button type="button" onclick="fillDiagnosis('Curación de herida quirúrgica y limpieza')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Curación de herida</button>
-                            <button type="button" onclick="fillDiagnosis('Infección urinaria o retención, necesito sonda')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Sonda / Infección</button>
-                            <button type="button" onclick="fillDiagnosis('Fiebre y dolor general')" class="text-xs bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">Fiebre y dolor</button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Alergias conocidas (separadas por coma)
-                        </label>
-                        <input type="text" id="assistant-allergies" placeholder="Ejemplo: penicilina, ibuprofeno, aines, látex, aspirina..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition-all">
-                        <p class="text-xs text-slate-500 mt-1.5">Si eres alérgico a algún medicamento o material (ej. látex), nuestro sistema lo excluirá automáticamente de las sugerencias.</p>
-                    </div>
-
-                    <button type="submit" class="w-full sm:w-auto bg-medical-600 hover:bg-medical-700 text-white px-6 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-medical-600/20 transition-all">
-                        <i data-lucide="search-check" class="w-4 h-4"></i>
-                        Analizar y sugerir opciones seguras
-                    </button>
-                </form>
             </div>
 
-            <!-- Resultados del Asistente -->
-            <div id="assistant-results" class="hidden space-y-5">
-                <!-- Alerta de productos excluidos por alergias -->
-                <div id="excluded-allergies-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-900 text-sm">
-                    <div class="flex items-start gap-3">
-                        <i data-lucide="shield-alert" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
-                        <div>
-                            <h4 class="font-bold">Filtro de Seguridad por Alergias Activado</h4>
-                            <p id="excluded-allergies-text" class="mt-1 text-rose-800"></p>
-                        </div>
-                    </div>
-                </div>
+            <!-- Grid de Servicios -->
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Se llena con JS -->
+            </div>
 
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-slate-900">Productos sugeridos para ti</h3>
-                    <span id="assistant-count" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">0 opciones</span>
-                </div>
-
-                <div id="assistant-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Se llena con JS -->
-                </div>
+            <!-- Estado vacío servicios -->
+            <div id="services-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <i data-lucide="heart-pulse" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                <h3 class="text-lg font-semibold text-slate-700">No hay servicios disponibles</h3>
+                <p class="text-sm text-slate-500 mt-1">El administrador aún no ha publicado servicios de salud.</p>
             </div>
         </section>
 
@@ -265,7 +217,7 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
-                    <p class="text-sm text-slate-500 mt-1">Panel exclusivo para gestión de catálogo, categorías e inventario.</p>
+                    <p class="text-sm text-slate-500 mt-1">Panel exclusivo para gestión de catálogo, categorías, servicios e inventario.</p>
                 </div>
                 <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                     <input type="password" id="admin-password-input" placeholder="Contraseña de administrador" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-center focus:outline-none focus:ring-2 focus:ring-medical-500">
@@ -367,14 +319,6 @@
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción / Presentación *</label>
                                 <textarea id="prod-desc" required rows="2" placeholder="Ej. Caja con 10 tabletas. Analgésico para dolor moderado a severo..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Palabras clave diagnóstico (separadas por coma)</label>
-                                <input type="text" id="prod-keywords" placeholder="dolor, postoperatorio, inflamacion, herida" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Alérgenos / Compuestos (separados por coma)</label>
-                                <input type="text" id="prod-allergens" placeholder="aines, penicilina, latex, aspirina" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
-                            </div>
                             <div class="sm:col-span-2 flex justify-end">
                                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm transition-all">
                                     <i data-lucide="save" class="w-4 h-4"></i>
@@ -398,7 +342,6 @@
                                     <th class="py-3 px-4 font-semibold">Categoría</th>
                                     <th class="py-3 px-4 font-semibold">Precio</th>
                                     <th class="py-3 px-4 font-semibold">Receta</th>
-                                    <th class="py-3 px-4 font-semibold">Alérgenos</th>
                                     <th class="py-3 px-4 font-semibold text-right">Acciones</th>
                                 </tr>
                             </thead>
@@ -406,6 +349,64 @@
                                 <!-- Se llena con JS -->
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Gestión de Servicios de Salud -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Formulario Agregar/Editar Servicio -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
+                        <div class="flex justify-between items-center">
+                            <h3 id="service-form-title" class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i>
+                                Agregar Servicio de Salud
+                            </h3>
+                            <button id="cancel-edit-service-btn" onclick="cancelEditService()" class="hidden text-xs text-slate-500 hover:text-slate-800 font-medium">
+                                Cancelar
+                            </button>
+                        </div>
+
+                        <form id="service-form" onsubmit="saveService(event)" class="space-y-4">
+                            <input type="hidden" id="serv-id">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del servicio *</label>
+                                <input type="text" id="serv-name" required placeholder="Ej. Curación de herida a domicilio" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Precio (en pesos) *</label>
+                                <input type="number" id="serv-price" required min="1" step="0.5" placeholder="Ej. 350" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción *</label>
+                                <textarea id="serv-desc" required rows="3" placeholder="Describe qué incluye el servicio de salud..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span id="save-service-btn-text">Guardar Servicio</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabla de Servicios Existentes -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-fit">
+                        <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-900">Servicios Publicados (<span id="admin-serv-count">0</span>)</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Servicio</th>
+                                        <th class="py-3 px-4 font-semibold">Precio</th>
+                                        <th class="py-3 px-4 font-semibold">Descripción</th>
+                                        <th class="py-3 px-4 font-semibold text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-services-table" class="divide-y divide-slate-100">
+                                    <!-- Se llena con JS -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -453,7 +454,7 @@
             <div id="cart-empty-state" class="text-center py-12">
                 <i data-lucide="shopping-cart" class="w-12 h-12 text-slate-200 mx-auto mb-3"></i>
                 <p class="text-slate-600 font-medium">Tu carrito está vacío</p>
-                <p class="text-xs text-slate-400 mt-1">Agrega medicamentos o insumos desde el catálogo.</p>
+                <p class="text-xs text-slate-400 mt-1">Agrega medicamentos, insumos o servicios desde la tienda.</p>
             </div>
 
             <!-- Formulario de Envío y Checkout -->
@@ -475,8 +476,8 @@
                     <textarea id="order-address" required rows="2" placeholder="Calle, número exterior/interior, colonia, referencias..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alergias o notas médicas adicionales</label>
-                    <textarea id="order-notes" rows="2" placeholder="Indica si eres alérgico a algún medicamento o si requieres factura..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Notas adicionales</label>
+                    <textarea id="order-notes" rows="2" placeholder="Indica algún horario de preferencia o detalle adicional..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
                 </div>
             </form>
         </div>
@@ -485,7 +486,7 @@
         <div id="cart-footer" class="hidden p-5 border-t border-slate-200 bg-slate-50 space-y-3">
             <div class="space-y-1.5 text-sm">
                 <div class="flex justify-between text-slate-600">
-                    <span>Subtotal productos:</span>
+                    <span>Subtotal:</span>
                     <span id="cart-subtotal" class="font-medium">$0.00</span>
                 </div>
                 <div class="flex justify-between text-slate-600">
@@ -528,7 +529,7 @@
             </div>
             <div class="p-5 space-y-4">
                 <p class="text-sm text-slate-600">
-                    Envía este resumen por <strong>WhatsApp</strong> para validar disponibilidad, receta médica (si aplica) y coordinar la entrega a tu domicilio.
+                    Envía este resumen por <strong>WhatsApp</strong> para validar disponibilidad, receta médica (si aplica) y coordinar la entrega o el servicio a tu domicilio.
                 </p>
                 <pre id="order-summary-text" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 font-mono whitespace-pre-wrap max-h-60 overflow-y-auto"></pre>
                 <div class="flex flex-col sm:flex-row gap-2.5">
@@ -554,6 +555,7 @@
         const ADMIN_PASSWORD = "admin123"; // Puedes cambiar tu contraseña aquí
         const STORAGE_KEY = "telefarmacia_cirugia_data_v1";
         const CART_KEY = "telefarmacia_cirugia_cart_v1";
+        const WHATSAPP_PHONE = "5354086283";
 
         // Catálogo inicial realista precargado
         const DEFAULT_DATA = {
@@ -571,8 +573,6 @@
                     category: "Analgésicos",
                     price: 85,
                     description: "Analgésico y antipirético seguro para control de dolor leve a moderado y fiebre. No irrita el estómago.",
-                    keywords: ["dolor", "fiebre", "cabeza", "postoperatorio", "malestar", "leve"],
-                    allergens: ["paracetamol", "acetaminofen"],
                     requiresRx: false
                 },
                 {
@@ -581,8 +581,6 @@
                     category: "Analgésicos",
                     price: 120,
                     description: "Antiinflamatorio no esteroideo (AINE) de acción rápida ideal para dolor agudo y postoperatorio.",
-                    keywords: ["dolor", "postoperatorio", "inflamacion", "agudo", "cirugia", "herida"],
-                    allergens: ["aines", "ketorolaco", "ibuprofeno", "aspirina", "naproxeno"],
                     requiresRx: true
                 },
                 {
@@ -591,8 +589,6 @@
                     category: "Antibióticos",
                     price: 340,
                     description: "Antibiótico de amplio espectro (Caja c/14 tabletas) para infecciones bacterianas respiratorias, urinarias o de piel.",
-                    keywords: ["infeccion", "bacteria", "urinaria", "herida infectada", "absceso", "postoperatorio"],
-                    allergens: ["penicilina", "amoxicilina", "betalactamicos"],
                     requiresRx: true
                 },
                 {
@@ -601,8 +597,6 @@
                     category: "Antibióticos",
                     price: 290,
                     description: "Antibiótico fluoroquinolona frecuentemente utilizado en infecciones de vías urinarias y gastrointestinales.",
-                    keywords: ["infeccion", "urinaria", "gastrointestinal", "diarrea infecciosa", "cistitis"],
-                    allergens: ["ciprofloxacino", "quinolonas", "fluoroquinolonas"],
                     requiresRx: true
                 },
                 {
@@ -611,8 +605,6 @@
                     category: "Material de Curación",
                     price: 95,
                     description: "Gasas de algodón 100% estériles, alta absorción, ideales para limpieza y cobertura de heridas quirúrgicas.",
-                    keywords: ["herida", "curacion", "limpieza", "postoperatorio", "sangrado", "cirugia"],
-                    allergens: [],
                     requiresRx: false
                 },
                 {
@@ -621,8 +613,6 @@
                     category: "Material de Curación",
                     price: 65,
                     description: "Solución estéril de cloruro de sodio para lavado e irrigación segura de heridas sin causar ardor.",
-                    keywords: ["herida", "curacion", "lavado", "limpieza", "postoperatorio", "irrigacion"],
-                    allergens: [],
                     requiresRx: false
                 },
                 {
@@ -631,8 +621,6 @@
                     category: "Jeringas y Sondas",
                     price: 150,
                     description: "Sonda vesical estéril de 2 vías calibre 16 Fr con balón de 5-15 ml para drenaje urinario.",
-                    keywords: ["sonda", "urinaria", "retencion", "orina", "foley", "vesical", "postoperatorio"],
-                    allergens: ["latex"],
                     requiresRx: true
                 },
                 {
@@ -641,8 +629,6 @@
                     category: "Jeringas y Sondas",
                     price: 110,
                     description: "Jeringas estériles de plástico grado médico con aguja 21G x 32mm. Libre de látex.",
-                    keywords: ["jeringa", "inyeccion", "medicamento", "irrigacion", "lavado", "suero"],
-                    allergens: [],
                     requiresRx: false
                 },
                 {
@@ -651,8 +637,6 @@
                     category: "Postoperatorio",
                     price: 260,
                     description: "Incluye gasas estériles, cinta micropore hipoalergénica, guantes de nitrilo (sin látex) y antiséptico.",
-                    keywords: ["curacion", "herida", "postoperatorio", "cirugia", "kit", "puntos", "cicatrizacion"],
-                    allergens: [],
                     requiresRx: false
                 },
                 {
@@ -661,15 +645,33 @@
                     category: "Postoperatorio",
                     price: 480,
                     description: "Faja de compresión graduada transpirable para soporte tras cirugía abdominal, hernia o apendicectomía.",
-                    keywords: ["faja", "postoperatorio", "cirugia", "abdominal", "hernia", "apendice", "soporte"],
-                    allergens: [],
                     requiresRx: false
+                }
+            ],
+            services: [
+                {
+                    id: "s1",
+                    name: "Curación de herida quirúrgica a domicilio",
+                    price: 350,
+                    description: "Limpieza profesional, evaluación de cicatrización y cambio de apósito en la comodidad de tu hogar."
+                },
+                {
+                    id: "s2",
+                    name: "Retiro de puntos de sutura",
+                    price: 250,
+                    description: "Procedimiento estéril y seguro para retiro de suturas postoperatorias con revisión médica."
+                },
+                {
+                    id: "s3",
+                    name: "Colocación o cambio de sonda vesical",
+                    price: 450,
+                    description: "Instalación con técnica aséptica por personal capacitado (no incluye el costo de la sonda)."
                 }
             ]
         };
 
         // Estado de la aplicación
-        let appData = { categories: [], products: [] };
+        let appData = { categories: [], products: [], services: [] };
         let cart = [];
         let selectedCategory = "Todas";
         let isAdminLoggedIn = false;
@@ -682,6 +684,7 @@
             loadCart();
             renderCategoryFilters();
             renderCatalog();
+            renderServices();
             updateCartUI();
             lucide.createIcons();
         });
@@ -692,6 +695,10 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     appData = JSON.parse(saved);
+                    if (!Array.isArray(appData.services)) {
+                        appData.services = JSON.parse(JSON.stringify(DEFAULT_DATA.services));
+                        saveData();
+                    }
                 } else {
                     appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
                     saveData();
@@ -742,7 +749,7 @@
 
         // Cambio de pestañas
         function switchTab(tab) {
-            const views = ["catalog", "assistant", "admin"];
+            const views = ["catalog", "services", "admin"];
             views.forEach(v => {
                 document.getElementById(`view-${v}`).classList.add("hidden");
                 const navBtn = document.getElementById(`nav-${v}`);
@@ -765,6 +772,9 @@
                 activeMob.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-medical-700 bg-white shadow-sm";
             }
 
+            if (tab === "services") {
+                renderServices();
+            }
             if (tab === "admin" && isAdminLoggedIn) {
                 renderAdminPanel();
             }
@@ -891,118 +901,88 @@
         }
 
         // =========================================================
-        // ORIENTACIÓN POR DIAGNÓSTICO Y ALERGIAS
+        // SERVICIOS DE SALUD
         // =========================================================
-        function fillDiagnosis(text) {
-            document.getElementById("assistant-diagnosis").value = text;
-        }
+        function renderServices() {
+            const grid = document.getElementById("services-grid");
+            const emptyState = document.getElementById("services-empty");
+            const services = appData.services || [];
 
-        function runClinicalAssistant(e) {
-            e.preventDefault();
-            const diagnosisRaw = document.getElementById("assistant-diagnosis").value;
-            const allergiesRaw = document.getElementById("assistant-allergies").value;
-
-            const diagNorm = normalizeText(diagnosisRaw);
-            const allergyTokens = allergiesRaw
-                .split(",")
-                .map(s => normalizeText(s.trim()))
-                .filter(Boolean);
-
-            const excludedByAllergy = [];
-            const suggested = [];
-
-            appData.products.forEach(p => {
-                // 1. Verificar alergias
-                const prodAllergens = (p.allergens || []).map(a => normalizeText(a));
-                const prodNameNorm = normalizeText(p.name);
-                const hasAllergyMatch = allergyTokens.some(token =>
-                    prodAllergens.some(pa => pa.includes(token) || token.includes(pa)) ||
-                    prodNameNorm.includes(token)
-                );
-
-                // 2. Verificar coincidencia con diagnóstico
-                const keywords = (p.keywords || []).map(k => normalizeText(k));
-                const matchesDiagnosis = keywords.some(k => k && diagNorm.includes(k)) ||
-                    diagNorm.split(/\s+/).some(word => word.length > 3 && (
-                        normalizeText(p.name).includes(word) ||
-                        normalizeText(p.description).includes(word)
-                    ));
-
-                if (matchesDiagnosis) {
-                    if (hasAllergyMatch) {
-                        excludedByAllergy.push(p.name);
-                    } else {
-                        suggested.push(p);
-                    }
-                }
-            });
-
-            const resultsSection = document.getElementById("assistant-results");
-            const excludedBox = document.getElementById("excluded-allergies-box");
-            const excludedText = document.getElementById("excluded-allergies-text");
-            const grid = document.getElementById("assistant-grid");
-            const countBadge = document.getElementById("assistant-count");
-
-            resultsSection.classList.remove("hidden");
-
-            if (excludedByAllergy.length > 0) {
-                excludedBox.classList.remove("hidden");
-                excludedText.textContent = `Por tu seguridad y las alergias que indicaste, se excluyeron automáticamente: ${excludedByAllergy.join(", ")}.`;
-            } else {
-                excludedBox.classList.add("hidden");
+            if (services.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
             }
 
-            countBadge.textContent = `${suggested.length} opción${suggested.length === 1 ? "" : "es"}`;
-
-            if (suggested.length === 0) {
-                grid.innerHTML = `
-                    <div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center">
-                        <i data-lucide="info" class="w-10 h-10 text-medical-500 mx-auto mb-2"></i>
-                        <h4 class="font-bold text-slate-800">No encontramos coincidencias exactas seguras</h4>
-                        <p class="text-sm text-slate-500 mt-1">Te recomendamos explorar el catálogo completo o realizar tu pedido con una nota para que el Cirujano General te oriente personalmente.</p>
-                        <button onclick="switchTab('catalog')" class="mt-4 bg-medical-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Ver catálogo</button>
+            emptyState.classList.add("hidden");
+            grid.innerHTML = services.map(s => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                                <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
+                                Servicio de Salud
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug">${s.name}</h3>
+                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${s.description}</p>
+                        </div>
                     </div>
-                `;
-            } else {
-                grid.innerHTML = suggested.map(p => createProductCardHTML(p)).join("");
-            }
 
+                    <div class="pt-4 mt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-semibold block">Precio</span>
+                                <span class="text-xl font-bold text-slate-900">${formatMoney(s.price)}</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('${s.id}', 1)" class="w-full bg-medical-600 hover:bg-medical-700 text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Solicitar servicio
+                        </button>
+                    </div>
+                </article>
+            `).join("");
             lucide.createIcons();
-            resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         // =========================================================
         // CARRITO Y CHECKOUT
         // =========================================================
-        function addToCart(productId, qty = 1) {
-            const product = appData.products.find(p => p.id === productId);
-            if (!product) return;
+        function findCatalogItem(id) {
+            return appData.products.find(p => p.id === id) || (appData.services || []).find(s => s.id === id);
+        }
 
-            const existing = cart.find(item => item.id === productId);
+        function addToCart(itemId, qty = 1) {
+            const itemData = findCatalogItem(itemId);
+            if (!itemData) return;
+
+            const existing = cart.find(item => item.id === itemId);
             if (existing) {
                 existing.qty += qty;
             } else {
-                cart.push({ id: productId, qty });
+                cart.push({ id: itemId, qty });
             }
 
             saveCart();
             updateCartUI();
-            showToast(`${product.name} agregado al carrito`);
+            showToast(`${itemData.name} agregado al carrito`);
         }
 
-        function updateCartItemQty(productId, delta) {
-            const item = cart.find(i => i.id === productId);
+        function updateCartItemQty(itemId, delta) {
+            const item = cart.find(i => i.id === itemId);
             if (!item) return;
             item.qty += delta;
             if (item.qty <= 0) {
-                cart = cart.filter(i => i.id !== productId);
+                cart = cart.filter(i => i.id !== itemId);
             }
             saveCart();
             updateCartUI();
         }
 
-        function removeFromCart(productId) {
-            cart = cart.filter(i => i.id !== productId);
+        function removeFromCart(itemId) {
+            cart = cart.filter(i => i.id !== itemId);
             saveCart();
             updateCartUI();
         }
@@ -1050,15 +1030,18 @@
 
             let subtotal = 0;
             container.innerHTML = cart.map(item => {
-                const p = appData.products.find(prod => prod.id === item.id);
+                const p = findCatalogItem(item.id);
                 if (!p) return "";
+                const isService = (appData.services || []).some(s => s.id === item.id);
                 const lineTotal = p.price * item.qty;
                 subtotal += lineTotal;
                 return `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center gap-3">
                         <div class="min-w-0 flex-1">
-                            <h5 class="text-sm font-bold text-slate-900 truncate">${p.name}</h5>
-                            <p class="text-xs text-slate-500">${formatMoney(p.price)} c/u</p>
+                            <div class="flex items-center gap-1.5">
+                                <h5 class="text-sm font-bold text-slate-900 truncate">${p.name}</h5>
+                            </div>
+                            <p class="text-xs text-slate-500">${formatMoney(p.price)} c/u ${isService ? "• Servicio" : ""}</p>
                             <div class="flex items-center gap-2 mt-2">
                                 <button onclick="updateCartItemQty('${p.id}', -1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-xs font-bold hover:bg-slate-100">-</button>
                                 <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
@@ -1089,11 +1072,12 @@
 
             let subtotal = 0;
             const lines = cart.map(item => {
-                const p = appData.products.find(prod => prod.id === item.id);
+                const p = findCatalogItem(item.id);
                 if (!p) return "";
+                const isService = (appData.services || []).some(s => s.id === item.id);
                 const lt = p.price * item.qty;
                 subtotal += lt;
-                return `• ${item.qty}x ${p.name} — ${formatMoney(lt)}`;
+                return `• ${item.qty}x ${p.name}${isService ? " (Servicio)" : ""} — ${formatMoney(lt)}`;
             }).filter(Boolean);
 
             const total = subtotal + DELIVERY_FEE;
@@ -1104,9 +1088,9 @@
 👤 *Paciente:* ${name}
 📱 *Teléfono:* ${phone}
 📍 *Dirección de entrega:* ${address}
-📝 *Alergias / Notas:* ${notes || "Ninguna especificada"}
+📝 *Notas:* ${notes || "Ninguna especificada"}
 
-🛒 *Productos solicitados:*
+🛒 *Productos y servicios solicitados:*
 ${lines.join("\n")}
 
 💵 Subtotal: ${formatMoney(subtotal)}
@@ -1125,19 +1109,16 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             document.getElementById("order-modal").classList.add("hidden");
         }
 
-        const WHATSAPP_PHONE = "5354086283"; // Reemplaza con tu código de país + número (sin +, espacios ni guiones)
+        function sendOrderWhatsApp() {
+            const phone = WHATSAPP_PHONE.replace(/\D/g, "");
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(lastOrderSummary)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
 
-function sendOrderWhatsApp() {
-    const phone = WHATSAPP_PHONE.replace(/\D/g, "");
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(lastOrderSummary)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-
-    closeOrderModal();
-    cart = [];
-    saveCart();
-    updateCartUI();
-}
-
+            closeOrderModal();
+            cart = [];
+            saveCart();
+            updateCartUI();
+        }
 
         function copyOrderSummary() {
             const textarea = document.createElement("textarea");
@@ -1177,6 +1158,7 @@ function sendOrderWhatsApp() {
             renderAdminCategories();
             renderAdminProductCategorySelect();
             renderAdminProductsTable();
+            renderAdminServicesTable();
             lucide.createIcons();
         }
 
@@ -1263,18 +1245,16 @@ function sendOrderWhatsApp() {
             const price = parseFloat(document.getElementById("prod-price").value);
             const description = document.getElementById("prod-desc").value.trim();
             const requiresRx = document.getElementById("prod-rx").checked;
-            const keywords = document.getElementById("prod-keywords").value.split(",").map(s => s.trim()).filter(Boolean);
-            const allergens = document.getElementById("prod-allergens").value.split(",").map(s => s.trim()).filter(Boolean);
 
             if (id) {
                 const idx = appData.products.findIndex(p => p.id === id);
                 if (idx !== -1) {
-                    appData.products[idx] = { id, name, category, price, description, requiresRx, keywords, allergens };
+                    appData.products[idx] = { id, name, category, price, description, requiresRx };
                 }
                 showToast("Producto actualizado");
             } else {
                 const newId = "p" + Date.now();
-                appData.products.unshift({ id: newId, name, category, price, description, requiresRx, keywords, allergens });
+                appData.products.unshift({ id: newId, name, category, price, description, requiresRx });
                 showToast("Producto agregado al catálogo");
             }
 
@@ -1293,8 +1273,6 @@ function sendOrderWhatsApp() {
             document.getElementById("prod-price").value = p.price;
             document.getElementById("prod-desc").value = p.description;
             document.getElementById("prod-rx").checked = !!p.requiresRx;
-            document.getElementById("prod-keywords").value = (p.keywords || []).join(", ");
-            document.getElementById("prod-allergens").value = (p.allergens || []).join(", ");
 
             document.getElementById("product-form-title").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-medical-600"></i> Editar Producto`;
             document.getElementById("save-product-btn-text").textContent = "Actualizar Producto";
@@ -1333,12 +1311,101 @@ function sendOrderWhatsApp() {
                     <td class="py-3 px-4"><span class="text-xs bg-medical-50 text-medical-700 px-2 py-0.5 rounded-lg font-medium">${p.category}</span></td>
                     <td class="py-3 px-4 font-medium">${formatMoney(p.price)}</td>
                     <td class="py-3 px-4">${p.requiresRx ? '<span class="text-xs text-amber-700 font-semibold">Sí</span>' : '<span class="text-xs text-slate-400">No</span>'}</td>
-                    <td class="py-3 px-4 text-xs text-slate-500">${(p.allergens || []).length ? p.allergens.join(", ") : "—"}</td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
                         <button onclick="editProduct('${p.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1" title="Editar">
                             <i data-lucide="edit-2" class="w-4 h-4"></i>
                         </button>
                         <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        // Servicios Admin
+        function saveService(e) {
+            e.preventDefault();
+            const id = document.getElementById("serv-id").value;
+            const name = document.getElementById("serv-name").value.trim();
+            const price = parseFloat(document.getElementById("serv-price").value);
+            const description = document.getElementById("serv-desc").value.trim();
+
+            if (!Array.isArray(appData.services)) appData.services = [];
+
+            if (id) {
+                const idx = appData.services.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    appData.services[idx] = { id, name, price, description };
+                }
+                showToast("Servicio actualizado");
+            } else {
+                const newId = "s" + Date.now();
+                appData.services.unshift({ id: newId, name, price, description });
+                showToast("Servicio agregado");
+            }
+
+            cancelEditService();
+            saveData();
+            renderAdminPanel();
+            renderServices();
+        }
+
+        function editService(id) {
+            const s = (appData.services || []).find(serv => serv.id === id);
+            if (!s) return;
+            document.getElementById("serv-id").value = s.id;
+            document.getElementById("serv-name").value = s.name;
+            document.getElementById("serv-price").value = s.price;
+            document.getElementById("serv-desc").value = s.description;
+
+            document.getElementById("service-form-title").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-medical-600"></i> Editar Servicio`;
+            document.getElementById("save-service-btn-text").textContent = "Actualizar Servicio";
+            document.getElementById("cancel-edit-service-btn").classList.remove("hidden");
+            lucide.createIcons();
+            document.getElementById("service-form").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function cancelEditService() {
+            document.getElementById("service-form").reset();
+            document.getElementById("serv-id").value = "";
+            document.getElementById("service-form-title").innerHTML = `<i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i> Agregar Servicio de Salud`;
+            document.getElementById("save-service-btn-text").textContent = "Guardar Servicio";
+            document.getElementById("cancel-edit-service-btn").classList.add("hidden");
+            lucide.createIcons();
+        }
+
+        function deleteService(id) {
+            appData.services = (appData.services || []).filter(s => s.id !== id);
+            cart = cart.filter(i => i.id !== id);
+            saveData();
+            saveCart();
+            updateCartUI();
+            renderAdminPanel();
+            renderServices();
+            showToast("Servicio eliminado");
+        }
+
+        function renderAdminServicesTable() {
+            const tbody = document.getElementById("admin-services-table");
+            const services = appData.services || [];
+            document.getElementById("admin-serv-count").textContent = services.length;
+
+            if (services.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-slate-400 text-xs">No hay servicios registrados aún.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = services.map(s => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>
+                    <td class="py-3 px-4 font-medium">${formatMoney(s.price)}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500 max-w-xs">${s.description}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="editService('${s.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1" title="Editar">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteService('${s.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Eliminar">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </td>
@@ -1366,10 +1433,12 @@ function sendOrderWhatsApp() {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (Array.isArray(parsed.categories) && Array.isArray(parsed.products)) {
+                        if (!Array.isArray(parsed.services)) parsed.services = [];
                         appData = parsed;
                         saveData();
                         renderCategoryFilters();
                         renderCatalog();
+                        renderServices();
                         renderAdminPanel();
                         showToast("Catálogo importado correctamente");
                     } else {
@@ -1389,6 +1458,7 @@ function sendOrderWhatsApp() {
             selectedCategory = "Todas";
             renderCategoryFilters();
             renderCatalog();
+            renderServices();
             renderAdminPanel();
             showToast("Catálogo demo restaurado");
         }
