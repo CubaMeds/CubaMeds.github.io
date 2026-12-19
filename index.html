@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Telefarmacia</title>
+    <meta name="theme-color" content="#0369a1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Telefarmacia">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuente Inter -->
@@ -124,6 +130,24 @@
             </button>
         </div>
     </header>
+    
+    <!-- Banner de instalación PWA (oculto por defecto) -->
+<div id="pwa-install-banner" class="hidden bg-medical-900 text-white border-b border-medical-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-2.5">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+            <span id="pwa-install-text">Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="pwa-install-btn" type="button" onclick="installPWA()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg transition-colors">
+                Instalar app
+            </button>
+            <button type="button" onclick="dismissInstallBanner()" class="text-medical-200 hover:text-white px-2 py-1 rounded-lg">
+                Ahora no
+            </button>
+        </div>
+    </div>
+</div>
 
     <!-- Contenido Principal -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
@@ -1461,7 +1485,87 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             renderServices();
             renderAdminPanel();
             showToast("Catálogo demo restaurado");
-        }
+        let deferredPrompt = null;
+const PWA_DISMISSED_KEY = "telefarmacia_pwa_dismissed_v1";
+
+function isAppInstalled() {
+    return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true
+    );
+}
+
+function isIosSafari() {
+    const ua = window.navigator.userAgent.toLowerCase();
+    const isIos = /iphone|ipad|ipod/.test(ua);
+    const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
+    return isIos && isSafari;
+}
+
+function updateInstallUI() {
+    const banner = document.getElementById("pwa-install-banner");
+    const installBtn = document.getElementById("pwa-install-btn");
+    const textEl = document.getElementById("pwa-install-text");
+    if (!banner || !installBtn || !textEl) return;
+
+    // Si ya está instalada o el usuario cerró el aviso en esta sesión/dispositivo, ocultar todo
+    if (isAppInstalled() || localStorage.getItem(PWA_DISMISSED_KEY) === "1") {
+        banner.classList.add("hidden");
+        return;
+    }
+
+    if (deferredPrompt) {
+        textEl.innerHTML = "Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.";
+        installBtn.classList.remove("hidden");
+        banner.classList.remove("hidden");
+    } else if (isIosSafari()) {
+        // iOS no dispara beforeinstallprompt; se oculta el botón nativo y se muestra guía breve
+        textEl.innerHTML = "En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.";
+        installBtn.classList.add("hidden");
+        banner.classList.remove("hidden");
+    } else {
+        banner.classList.add("hidden");
+    }
+}
+
+async function installPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === "accepted") {
+        document.getElementById("pwa-install-banner")?.classList.add("hidden");
+    } else {
+        updateInstallUI();
+    }
+}
+
+function dismissInstallBanner() {
+    localStorage.setItem(PWA_DISMISSED_KEY, "1");
+    document.getElementById("pwa-install-banner")?.classList.add("hidden");
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    if (isAppInstalled()) return;
+    deferredPrompt = e;
+    updateInstallUI();
+});
+
+window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    localStorage.removeItem(PWA_DISMISSED_KEY);
+    document.getElementById("pwa-install-banner")?.classList.add("hidden");
+    showToast("Telefarmacia instalada correctamente");
+});
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        updateInstallUI();
+    });
+}
     </script>
 </body>
 </html>
