@@ -1,0 +1,34 @@
+{
+  "_v": 1,
+  "data": {
+    "categories": [
+      "Analgésicos",
+      "Antibióticos",
+      "Material de Curación",
+      "Jeringas y Sondas",
+      "Postoperatorio"
+    ],
+    "products": [],
+    "services": [
+      {
+        "id": "s1",
+        "name": "Curación de herida quirúrgica a domicilio",
+        "price": 350,
+        "description": "Limpieza profesional, evaluación de cicatrización y cambio de apósito en la comodidad de tu hogar."
+      },
+      {
+        "id": "s2",
+        "name": "Retiro de puntos de sutura",
+        "price": 250,
+        "description": "Procedimiento estéril y seguro para retiro de suturas postoperatorias con revisión médica."
+      },
+      {
+        "id": "s3",
+        "name": "Colocación o cambio de sonda vesical",
+        "price": 450,
+        "description": "Instalación con técnica aséptica por personal capacitado (no incluye el costo de la sonda)."
+      }
+    ]
+  },
+  "actualizadoEn": 1798068233911
+}
