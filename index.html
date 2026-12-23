@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Telefarmacia</title>
     <meta name="theme-color" content="#0369a1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Telefarmacia">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Telefarmacia">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <!-- LZ-String para sincronización por enlace (estilo index1) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js" defer></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuente Inter -->
@@ -45,7 +47,6 @@
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
         }
-        /* Scrollbar sutil */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -103,7 +104,7 @@
                     </button>
                 </nav>
 
-                <!-- Botón Carrito -->
+                <!-- Botones GitHub + Carrito -->
                 <div class="flex items-center gap-2">
                     <button onclick="toggleCart(true)" class="relative bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
                         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
@@ -130,33 +131,40 @@
             </button>
         </div>
     </header>
-    
-    <!-- Banner de instalación PWA (oculto por defecto) -->
-<div id="pwa-install-banner" class="hidden bg-medical-900 text-white border-b border-medical-700">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-        <div class="flex items-center gap-2.5">
-            <i data-lucide="download" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-            <span id="pwa-install-text">Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.</span>
-        </div>
-        <div class="flex items-center gap-2">
-            <button id="pwa-install-btn" type="button" onclick="installPWA()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg transition-colors">
-                Instalar app
-            </button>
-            <button type="button" onclick="dismissInstallBanner()" class="text-medical-200 hover:text-white px-2 py-1 rounded-lg">
-                Ahora no
+
+    <!-- Banner Modo Solo Lectura GitHub -->
+    <div id="bannerSoloLectura" class="hidden bg-sky-900 text-white border-b border-sky-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span>👁️ <strong>Modo Solo Lectura:</strong> Catálogo sincronizado desde GitHub. Añade un Token en Administrador → ☁️ Sync GitHub para editar.</span>
+            <button type="button" onclick="descargarDesdeGitHub(true)" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1 rounded-lg">
+                🔄 Actualizar
             </button>
         </div>
     </div>
-</div>
+
+    <!-- Banner de instalación PWA (oculto por defecto) -->
+    <div id="pwa-install-banner" class="hidden bg-medical-900 text-white border-b border-medical-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="download" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                <span id="pwa-install-text">Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="pwa-install-btn" type="button" onclick="installPWA()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg transition-colors">
+                    Instalar app
+                </button>
+                <button type="button" onclick="dismissInstallBanner()" class="text-medical-200 hover:text-white px-2 py-1 rounded-lg">
+                    Ahora no
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Contenido Principal -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
 
-        <!-- ========================================================= -->
-        <!-- VISTA 1: CATÁLOGO DE PRODUCTOS E INSUMOS                  -->
-        <!-- ========================================================= -->
+        <!-- VISTA 1: CATÁLOGO -->
         <section id="view-catalog" class="space-y-6">
-            <!-- Banner informativo -->
             <div class="bg-gradient-to-r from-medical-800 via-medical-700 to-medical-600 rounded-2xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div class="max-w-2xl space-y-2">
                     <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium">
@@ -174,24 +182,16 @@
                 </button>
             </div>
 
-            <!-- Barra de Búsqueda y Filtros -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="relative">
                     <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Buscar medicamento, jeringa, sonda, analgésico..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 focus:bg-white transition-all">
                 </div>
-                <!-- Categorías dinámicas -->
-                <div id="category-filters" class="flex flex-wrap gap-2">
-                    <!-- Se llena con JS -->
-                </div>
+                <div id="category-filters" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Grid de Productos -->
-            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Se llena con JS -->
-            </div>
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-            <!-- Estado vacío -->
             <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
                 <i data-lucide="package-search" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
                 <h3 class="text-lg font-semibold text-slate-700">No se encontraron productos</h3>
@@ -199,9 +199,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VISTA 2: SERVICIOS DE SALUD                               -->
-        <!-- ========================================================= -->
+        <!-- VISTA 2: SERVICIOS -->
         <section id="view-services" class="hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
                 <div class="flex items-start gap-4">
@@ -217,12 +215,8 @@
                 </div>
             </div>
 
-            <!-- Grid de Servicios -->
-            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Se llena con JS -->
-            </div>
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-            <!-- Estado vacío servicios -->
             <div id="services-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
                 <i data-lucide="heart-pulse" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
                 <h3 class="text-lg font-semibold text-slate-700">No hay servicios disponibles</h3>
@@ -230,11 +224,8 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VISTA 3: PANEL DE ADMINISTRADOR                           -->
-        <!-- ========================================================= -->
+        <!-- VISTA 3: ADMINISTRADOR -->
         <section id="view-admin" class="hidden space-y-6">
-            <!-- Pantalla de Login Admin -->
             <div id="admin-login-screen" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-5 mt-8">
                 <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-md">
                     <i data-lucide="lock" class="w-7 h-7"></i>
@@ -249,12 +240,10 @@
                         Ingresar al Panel
                     </button>
                 </form>
-                <p class="text-xs text-slate-400">Solo para  <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-mono">Administradores</code></p>
+                <p class="text-xs text-slate-400">Solo para <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-mono">Administradores</code></p>
             </div>
 
-            <!-- Dashboard Admin (oculto hasta iniciar sesión) -->
             <div id="admin-dashboard" class="hidden space-y-6">
-                <!-- Cabecera Admin -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -262,20 +251,26 @@
                             Panel del Cirujano General
                         </h2>
                         <p class="text-xs md:text-sm text-slate-500 mt-0.5">
-                            Los cambios se guardan automáticamente en este navegador. Exporta el JSON para actualizar tu repositorio en GitHub.
+                            Los cambios se guardan localmente y se sincronizan con GitHub si configuraste un token.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="abrirModalSyncGitHub()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            ☁️ Sync GitHub
+                        </button>
+                        <button onclick="enviarDatosPorWhatsApp()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                            🔗 Link WhatsApp
+                        </button>
                         <button onclick="exportCatalogJSON()" class="bg-medical-50 hover:bg-medical-100 text-medical-700 border border-medical-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
                             <i data-lucide="download" class="w-4 h-4"></i>
-                            Exportar JSON (GitHub)
+                            Exportar JSON
                         </button>
-                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <label id="admin-import-label" class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
                             <i data-lucide="upload" class="w-4 h-4"></i>
                             Importar JSON
                             <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
                         </label>
-                        <button onclick="resetToDefaultData()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <button id="admin-reset-btn" onclick="resetToDefaultData()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             Restaurar demo
                         </button>
@@ -286,9 +281,7 @@
                     </div>
                 </div>
 
-                <!-- Grid Admin: Categorías + Formulario de Producto -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Columna Izquierda: Gestión de Categorías -->
+                <div id="admin-edit-sections" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
                         <h3 class="font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="tags" class="w-4 h-4 text-medical-600"></i>
@@ -300,12 +293,9 @@
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                             </button>
                         </form>
-                        <ul id="admin-categories-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                            <!-- Se llena con JS -->
-                        </ul>
+                        <ul id="admin-categories-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></ul>
                     </div>
 
-                    <!-- Columna Derecha: Formulario Agregar/Editar Producto -->
                     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                         <div class="flex justify-between items-center">
                             <h3 id="product-form-title" class="font-bold text-slate-900 flex items-center gap-2">
@@ -325,9 +315,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría *</label>
-                                <select id="prod-category" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500">
-                                    <!-- Se llena con JS -->
-                                </select>
+                                <select id="prod-category" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Precio (en pesos) *</label>
@@ -341,7 +329,7 @@
                             </div>
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción / Presentación *</label>
-                                <textarea id="prod-desc" required rows="2" placeholder="Ej. Caja con 10 tabletas. Analgésico para dolor moderado a severo..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                                <textarea id="prod-desc" required rows="2" placeholder="Ej. Caja con 10 tabletas..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
                             </div>
                             <div class="sm:col-span-2 flex justify-end">
                                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-sm transition-all">
@@ -353,7 +341,6 @@
                     </div>
                 </div>
 
-                <!-- Tabla de Productos Existentes -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex justify-between items-center">
                         <h3 class="font-bold text-slate-900">Inventario Actual (<span id="admin-prod-count">0</span>)</h3>
@@ -369,17 +356,13 @@
                                     <th class="py-3 px-4 font-semibold text-right">Acciones</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-products-table" class="divide-y divide-slate-100">
-                                <!-- Se llena con JS -->
-                            </tbody>
+                            <tbody id="admin-products-table" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Gestión de Servicios de Salud -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Formulario Agregar/Editar Servicio -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
+                    <div id="admin-service-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 h-fit">
                         <div class="flex justify-between items-center">
                             <h3 id="service-form-title" class="font-bold text-slate-900 flex items-center gap-2">
                                 <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i>
@@ -411,7 +394,6 @@
                         </form>
                     </div>
 
-                    <!-- Tabla de Servicios Existentes -->
                     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-fit">
                         <div class="p-5 border-b border-slate-100 flex justify-between items-center">
                             <h3 class="font-bold text-slate-900">Servicios Publicados (<span id="admin-serv-count">0</span>)</h3>
@@ -426,9 +408,7 @@
                                         <th class="py-3 px-4 font-semibold text-right">Acciones</th>
                                     </tr>
                                 </thead>
-                                <tbody id="admin-services-table" class="divide-y divide-slate-100">
-                                    <!-- Se llena con JS -->
-                                </tbody>
+                                <tbody id="admin-services-table" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -449,12 +429,51 @@
         </div>
     </footer>
 
-    <!-- ========================================================= -->
-    <!-- DRAWER LATERAL DEL CARRITO DE COMPRAS Y CHECKOUT          -->
-    <!-- ========================================================= -->
+    <!-- MODAL: SINCRONIZACIÓN GITHUB -->
+    <div id="modalSyncGitHub" onclick="closeModalOnBackdrop(event, 'modalSyncGitHub')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900">☁️ Sincronización GitHub</h3>
+                <button type="button" onclick="closeModalSyncGitHub()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p id="ghModoBanner" class="text-xs font-semibold px-3 py-2 rounded-xl bg-sky-50 text-sky-800"></p>
+            <p class="text-xs text-slate-500">
+                Sin token: solo lectura (descarga desde el repo). Con token: lectura y escritura (sube cambios automáticamente).
+            </p>
+
+            <div class="space-y-2.5">
+                <input type="text" id="ghOwner" placeholder="Usuario u organización de GitHub" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input type="text" id="ghRepo" placeholder="Nombre del repositorio (ej: telefarmacia-data)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input type="text" id="ghPath" placeholder="Ruta del archivo (ej: catalogo-telefarmacia.json)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input type="text" id="ghBranch" placeholder="Rama (ej: main)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input type="password" id="ghToken" placeholder="Personal Access Token (opcional para solo lectura)" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" id="btnGhSubir" onclick="subirDatosAGitHub(true)" class="bg-violet-600 hover:bg-violet-700 text-white py-2.5 px-3 rounded-xl text-xs font-semibold">⬆️ Subir ahora</button>
+                <button type="button" id="btnGhGuardar" onclick="guardarYProbarGitHub()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-semibold">💾 Guardar y Sync</button>
+                <button type="button" id="btnGhRefrescar" onclick="descargarDesdeGitHub(true)" class="bg-medical-600 hover:bg-medical-700 text-white py-2.5 px-3 rounded-xl text-xs font-semibold">🔄 Refrescar</button>
+            </div>
+
+            <p id="ghEstadoTexto" class="text-[11px] text-slate-500"></p>
+
+            <div class="pt-3 border-t border-dashed border-slate-200 space-y-2">
+                <p class="text-xs font-semibold text-slate-800">🔗 Vincular otro dispositivo con enlace</p>
+                <p class="text-[11px] text-slate-500">El enlace de <strong>Solo lectura</strong> no incluye tu token.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="copiarEnlaceGitHub(false)" class="bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-3 rounded-xl text-xs font-semibold">👁️ Link Solo Lectura</button>
+                    <button type="button" onclick="copiarEnlaceGitHub(true)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 py-2.5 px-3 rounded-xl text-xs font-semibold">✏️ Link Edición</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER LATERAL DEL CARRITO -->
     <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden transition-opacity opacity-0"></div>
     <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-        <!-- Header Carrito -->
         <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -467,21 +486,13 @@
             </button>
         </div>
 
-        <!-- Contenido scrollable -->
         <div class="flex-1 overflow-y-auto p-5 space-y-6">
-            <!-- Lista de items -->
-            <div id="cart-items-container" class="space-y-3">
-                <!-- Se llena con JS -->
-            </div>
-
-            <!-- Estado vacío carrito -->
+            <div id="cart-items-container" class="space-y-3"></div>
             <div id="cart-empty-state" class="text-center py-12">
                 <i data-lucide="shopping-cart" class="w-12 h-12 text-slate-200 mx-auto mb-3"></i>
                 <p class="text-slate-600 font-medium">Tu carrito está vacío</p>
                 <p class="text-xs text-slate-400 mt-1">Agrega medicamentos, insumos o servicios desde la tienda.</p>
             </div>
-
-            <!-- Formulario de Envío y Checkout -->
             <form id="checkout-form" onsubmit="submitOrder(event)" class="hidden space-y-4 pt-4 border-t border-slate-200">
                 <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                     <i data-lucide="map-pin" class="w-4 h-4 text-medical-600"></i>
@@ -506,7 +517,6 @@
             </form>
         </div>
 
-        <!-- Footer Resumen Totales -->
         <div id="cart-footer" class="hidden p-5 border-t border-slate-200 bg-slate-50 space-y-3">
             <div class="space-y-1.5 text-sm">
                 <div class="flex justify-between text-slate-600">
@@ -532,11 +542,9 @@
         </div>
     </aside>
 
-    <!-- ========================================================= -->
-    <!-- MODAL RESUMEN DE PEDIDO CONFIRMADO                        -->
-    <!-- ========================================================= -->
+    <!-- MODAL RESUMEN DE PEDIDO CONFIRMADO -->
     <div id="order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
             <div class="bg-emerald-600 text-white p-5 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -570,18 +578,35 @@
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                      -->
-    <!-- ========================================================= -->
     <script>
         // Constantes de configuración
         const DELIVERY_FEE = 200;
-        const ADMIN_PASSWORD = "admin123"; // Puedes cambiar tu contraseña aquí
+        const ADMIN_PASSWORD = "admin123";
         const STORAGE_KEY = "telefarmacia_cirugia_data_v1";
         const CART_KEY = "telefarmacia_cirugia_cart_v1";
+        const GH_CONFIG_KEY = "telefarmaciaGitHubSyncConfig";
         const WHATSAPP_PHONE = "5354086283";
+        const SCHEMA_VERSION = 1;
 
-        // Catálogo inicial realista precargado
+        // Configuración pública por defecto (todos leen de aquí sin configurar nada)
+        const DEFAULT_GH_CONFIG = {
+            owner: "TU_USUARIO",
+            repo: "TU_REPO",
+            path: "catalogo-telefarmacia.json",
+            branch: "main",
+            token: "",
+            sha: null
+        };
+
+        function rutaGitHubCodificada(path) {
+            return String(path || "")
+                .replace(/^\/+/, "")
+                .split("/")
+                .filter(Boolean)
+                .map(encodeURIComponent)
+                .join("/");
+        }
+
         const DEFAULT_DATA = {
             categories: [
                 "Analgésicos",
@@ -591,249 +616,500 @@
                 "Postoperatorio"
             ],
             products: [
-                {
-                    id: "p1",
-                    name: "Paracetamol 500mg (Caja c/20 tab)",
-                    category: "Analgésicos",
-                    price: 85,
-                    description: "Analgésico y antipirético seguro para control de dolor leve a moderado y fiebre. No irrita el estómago.",
-                    requiresRx: false
-                },
-                {
-                    id: "p2",
-                    name: "Ketorolaco 10mg (Caja c/10 tab)",
-                    category: "Analgésicos",
-                    price: 120,
-                    description: "Antiinflamatorio no esteroideo (AINE) de acción rápida ideal para dolor agudo y postoperatorio.",
-                    requiresRx: true
-                },
-                {
-                    id: "p3",
-                    name: "Amoxicilina / Ác. Clavulánico 875/125mg",
-                    category: "Antibióticos",
-                    price: 340,
-                    description: "Antibiótico de amplio espectro (Caja c/14 tabletas) para infecciones bacterianas respiratorias, urinarias o de piel.",
-                    requiresRx: true
-                },
-                {
-                    id: "p4",
-                    name: "Ciprofloxacino 500mg (Caja c/14 tab)",
-                    category: "Antibióticos",
-                    price: 290,
-                    description: "Antibiótico fluoroquinolona frecuentemente utilizado en infecciones de vías urinarias y gastrointestinales.",
-                    requiresRx: true
-                },
-                {
-                    id: "p5",
-                    name: "Gasas Estériles 10x10cm (Paq c/25)",
-                    category: "Material de Curación",
-                    price: 95,
-                    description: "Gasas de algodón 100% estériles, alta absorción, ideales para limpieza y cobertura de heridas quirúrgicas.",
-                    requiresRx: false
-                },
-                {
-                    id: "p6",
-                    name: "Solución Salina 0.9% 500ml",
-                    category: "Material de Curación",
-                    price: 65,
-                    description: "Solución estéril de cloruro de sodio para lavado e irrigación segura de heridas sin causar ardor.",
-                    requiresRx: false
-                },
-                {
-                    id: "p7",
-                    name: "Sonda Foley #16 Fr (Látex siliconizado)",
-                    category: "Jeringas y Sondas",
-                    price: 150,
-                    description: "Sonda vesical estéril de 2 vías calibre 16 Fr con balón de 5-15 ml para drenaje urinario.",
-                    requiresRx: true
-                },
-                {
-                    id: "p8",
-                    name: "Jeringas Desechables 10ml (Paq c/10)",
-                    category: "Jeringas y Sondas",
-                    price: 110,
-                    description: "Jeringas estériles de plástico grado médico con aguja 21G x 32mm. Libre de látex.",
-                    requiresRx: false
-                },
-                {
-                    id: "p9",
-                    name: "Kit de Curación Postoperatorio Básico",
-                    category: "Postoperatorio",
-                    price: 260,
-                    description: "Incluye gasas estériles, cinta micropore hipoalergénica, guantes de nitrilo (sin látex) y antiséptico.",
-                    requiresRx: false
-                },
-                {
-                    id: "p10",
-                    name: "Faja Abdominal Postquirúrgica (Talla M/L)",
-                    category: "Postoperatorio",
-                    price: 480,
-                    description: "Faja de compresión graduada transpirable para soporte tras cirugía abdominal, hernia o apendicectomía.",
-                    requiresRx: false
-                }
+                { id: "p1", name: "Paracetamol 500mg (Caja c/20 tab)", category: "Analgésicos", price: 85, description: "Analgésico y antipirético seguro para control de dolor leve a moderado y fiebre. No irrita el estómago.", requiresRx: false },
+                { id: "p2", name: "Ketorolaco 10mg (Caja c/10 tab)", category: "Analgésicos", price: 120, description: "Antiinflamatorio no esteroideo (AINE) de acción rápida ideal para dolor agudo y postoperatorio.", requiresRx: true },
+                { id: "p3", name: "Amoxicilina / Ác. Clavulánico 875/125mg", category: "Antibióticos", price: 340, description: "Antibiótico de amplio espectro (Caja c/14 tabletas) para infecciones bacterianas respiratorias, urinarias o de piel.", requiresRx: true },
+                { id: "p4", name: "Ciprofloxacino 500mg (Caja c/14 tab)", category: "Antibióticos", price: 290, description: "Antibiótico fluoroquinolona frecuentemente utilizado en infecciones de vías urinarias y gastrointestinales.", requiresRx: true },
+                { id: "p5", name: "Gasas Estériles 10x10cm (Paq c/25)", category: "Material de Curación", price: 95, description: "Gasas de algodón 100% estériles, alta absorción, ideales para limpieza y cobertura de heridas quirúrgicas.", requiresRx: false },
+                { id: "p6", name: "Solución Salina 0.9% 500ml", category: "Material de Curación", price: 65, description: "Solución estéril de cloruro de sodio para lavado e irrigación segura de heridas sin causar ardor.", requiresRx: false },
+                { id: "p7", name: "Sonda Foley #16 Fr (Látex siliconizado)", category: "Jeringas y Sondas", price: 150, description: "Sonda vesical estéril de 2 vías calibre 16 Fr con balón de 5-15 ml para drenaje urinario.", requiresRx: true },
+                { id: "p8", name: "Jeringas Desechables 10ml (Paq c/10)", category: "Jeringas y Sondas", price: 110, description: "Jeringas estériles de plástico grado médico con aguja 21G x 32mm. Libre de látex.", requiresRx: false },
+                { id: "p9", name: "Kit de Curación Postoperatorio Básico", category: "Postoperatorio", price: 260, description: "Incluye gasas estériles, cinta micropore hipoalergénica, guantes de nitrilo (sin látex) y antiséptico.", requiresRx: false },
+                { id: "p10", name: "Faja Abdominal Postquirúrgica (Talla M/L)", category: "Postoperatorio", price: 480, description: "Faja de compresión graduada transpirable para soporte tras cirugía abdominal, hernia o apendicectomía.", requiresRx: false }
             ],
             services: [
-                {
-                    id: "s1",
-                    name: "Curación de herida quirúrgica a domicilio",
-                    price: 350,
-                    description: "Limpieza profesional, evaluación de cicatrización y cambio de apósito en la comodidad de tu hogar."
-                },
-                {
-                    id: "s2",
-                    name: "Retiro de puntos de sutura",
-                    price: 250,
-                    description: "Procedimiento estéril y seguro para retiro de suturas postoperatorias con revisión médica."
-                },
-                {
-                    id: "s3",
-                    name: "Colocación o cambio de sonda vesical",
-                    price: 450,
-                    description: "Instalación con técnica aséptica por personal capacitado (no incluye el costo de la sonda)."
-                }
+                { id: "s1", name: "Curación de herida quirúrgica a domicilio", price: 350, description: "Limpieza profesional, evaluación de cicatrización y cambio de apósito en la comodidad de tu hogar." },
+                { id: "s2", name: "Retiro de puntos de sutura", price: 250, description: "Procedimiento estéril y seguro para retiro de suturas postoperatorias con revisión médica." },
+                { id: "s3", name: "Colocación o cambio de sonda vesical", price: 450, description: "Instalación con técnica aséptica por personal capacitado (no incluye el costo de la sonda)." }
             ]
         };
 
-        // Estado de la aplicación
         let appData = { categories: [], products: [], services: [] };
         let cart = [];
         let selectedCategory = "Todas";
         let isAdminLoggedIn = false;
         let lastOrderSummary = "";
 
+        // Estado GitHub Sync
+        let ghConfig = { ...DEFAULT_GH_CONFIG };
+        let ghSubiendo = false;
+        let ghSyncTimer = null;
+
+        function normalizarAppData(parsed) {
+            return {
+                categories: Array.isArray(parsed?.categories) ? parsed.categories : [],
+                products: Array.isArray(parsed?.products) ? parsed.products : [],
+                services: Array.isArray(parsed?.services) ? parsed.services : []
+            };
+        }
+
+        function tieneConfigLecturaGitHub() {
+            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path);
+        }
+
+        function tienePermisoEdicionGitHub() {
+            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
+        }
+
+        function esModoSoloLecturaGitHub() {
+            return tieneConfigLecturaGitHub() && !ghConfig.token;
+        }
+
+        function cargarConfigGitHub() {
+            let saved = {};
+            try {
+                const raw = localStorage.getItem(GH_CONFIG_KEY);
+                if (raw) saved = JSON.parse(raw) || {};
+            } catch (e) { console.error(e); }
+
+            ghConfig = {
+                ...DEFAULT_GH_CONFIG,
+                ...saved,
+                owner: (saved.owner || DEFAULT_GH_CONFIG.owner).trim(),
+                repo: (saved.repo || DEFAULT_GH_CONFIG.repo).trim(),
+                branch: (saved.branch || DEFAULT_GH_CONFIG.branch).trim(),
+                path: (saved.path || DEFAULT_GH_CONFIG.path).replace(/^\/+/, "").trim(),
+                token: (saved.token || "").trim()
+            };
+            actualizarBadgeGitHub();
+        }
+
+        function comprobarConfigHashGitHub() {
+            const hash = window.location.hash || "";
+            if (!hash.startsWith("#config=")) return false;
+            try {
+                const encoded = hash.slice("#config=".length);
+                const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                const parsed = JSON.parse(jsonStr);
+                if (parsed && parsed.owner && parsed.repo) {
+                    ghConfig = {
+                        ...DEFAULT_GH_CONFIG,
+                        ...ghConfig,
+                        owner: String(parsed.owner).trim(),
+                        repo: String(parsed.repo).trim(),
+                        path: String(parsed.path || DEFAULT_GH_CONFIG.path).replace(/^\/+/, "").trim(),
+                        branch: String(parsed.branch || DEFAULT_GH_CONFIG.branch).trim(),
+                        token: parsed.token ? String(parsed.token).trim() : "",
+                        sha: null
+                    };
+                    localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+                    history.replaceState(null, document.title, window.location.pathname + window.location.search);
+                    actualizarBadgeGitHub();
+                    return true;
+                }
+            } catch (err) {
+                console.error("Enlace #config inválido:", err);
+            }
+            return false;
+        }
+
+        function comprobarSincronizacionURL() {
+            const params = new URLSearchParams(window.location.search);
+            const hash = window.location.hash;
+            let comprimido = params.get("sync");
+            if (!comprimido && hash && hash.startsWith("#sync=")) {
+                comprimido = hash.replace("#sync=", "");
+            }
+            if (!comprimido || typeof LZString === "undefined") return false;
+            try {
+                const jsonString = LZString.decompressFromEncodedURIComponent(comprimido);
+                if (!jsonString) throw new Error("No se pudo descomprimir el enlace.");
+                const paquete = JSON.parse(jsonString);
+                if (paquete && paquete.data && Array.isArray(paquete.data.products)) {
+                    if (confirm("📥 Se recibió un catálogo por enlace. ¿Deseas reemplazar los datos actuales?")) {
+                        appData = normalizarAppData(paquete.data);
+                        saveData(false);
+                        history.replaceState(null, document.title, window.location.pathname);
+                        showToast("Catálogo sincronizado por enlace");
+                        return true;
+                    }
+                    history.replaceState(null, document.title, window.location.pathname);
+                }
+            } catch (e) {
+                console.error(e);
+                history.replaceState(null, document.title, window.location.pathname);
+            }
+            return false;
+        }
+
+        function enviarDatosPorWhatsApp() {
+            if (typeof LZString === "undefined") {
+                showToast("LZ-String no está disponible", true);
+                return;
+            }
+            const paquete = { _v: SCHEMA_VERSION, data: appData, t: Date.now() };
+            const comprimido = LZString.compressToEncodedURIComponent(JSON.stringify(paquete));
+            const baseUrl = `${window.location.origin}${window.location.pathname}`;
+            const url = `${baseUrl}?sync=${comprimido}`;
+            const msg = encodeURIComponent(`📦 Catálogo Telefarmacia sincronizado:\n${url}`);
+            window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
+        }
+
+        function copiarEnlaceGitHub(incluirToken = false) {
+            const owner = (document.getElementById("ghOwner")?.value || ghConfig.owner || "").trim();
+            const repo = (document.getElementById("ghRepo")?.value || ghConfig.repo || "").trim();
+            const path = ((document.getElementById("ghPath")?.value || ghConfig.path || DEFAULT_GH_CONFIG.path).trim() || DEFAULT_GH_CONFIG.path).replace(/^\/+/, "");
+            const branch = ((document.getElementById("ghBranch")?.value || ghConfig.branch || DEFAULT_GH_CONFIG.branch).trim() || DEFAULT_GH_CONFIG.branch);
+            const token = (document.getElementById("ghToken")?.value || ghConfig.token || "").trim();
+
+            if (!owner || !repo) {
+                showToast("Completa usuario y repositorio de GitHub", true);
+                return;
+            }
+            if (incluirToken && !token) {
+                showToast("Ingresa un token para generar enlace de edición", true);
+                return;
+            }
+            const payload = { owner, repo, path, branch };
+            if (incluirToken) payload.token = token;
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const shareUrl = `${window.location.origin}${window.location.pathname}#config=${encoded}`;
+
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(shareUrl)
+                    .then(() => showToast(incluirToken ? "Enlace de EDICIÓN copiado" : "Enlace de SOLO LECTURA copiado"))
+                    .catch(() => prompt("Copia este enlace:", shareUrl));
+            } else {
+                prompt("Copia este enlace:", shareUrl);
+            }
+        }
+
+        function actualizarBadgeGitHub() {
+            const btn = document.getElementById("btnSyncGitHub");
+            if (!btn) return;
+            if (ghSubiendo) btn.textContent = "⏳ Sync...";
+            else if (tienePermisoEdicionGitHub()) btn.textContent = "☁️ Sync";
+            else if (tieneConfigLecturaGitHub()) btn.textContent = "👁️ Lectura";
+            else btn.textContent = "☁️ GitHub";
+        }
+
+        function actualizarEstadoModalGitHub() {
+            const owner = (document.getElementById("ghOwner")?.value ?? ghConfig.owner ?? "").trim();
+            const repo = (document.getElementById("ghRepo")?.value ?? ghConfig.repo ?? "").trim();
+            const path = (document.getElementById("ghPath")?.value ?? ghConfig.path ?? "").trim();
+            const token = (document.getElementById("ghToken")?.value ?? ghConfig.token ?? "").trim();
+
+            const tieneBase = Boolean(owner && repo && path);
+            const esEdicion = Boolean(tieneBase && token);
+
+            const banner = document.getElementById("ghModoBanner");
+            if (banner) {
+                banner.className = esEdicion
+                    ? "text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800"
+                    : "text-xs font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-800";
+                banner.textContent = esEdicion
+                    ? "✏️ Modo Edición activo: descarga y sube cambios automáticamente a GitHub."
+                    : "👁️ Modo Solo Lectura: sin token solo descarga/refresca el catálogo.";
+            }
+
+            const setBtn = (id, enabled) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.disabled = !enabled;
+                el.classList.toggle("opacity-45", !enabled);
+                el.classList.toggle("cursor-not-allowed", !enabled);
+            };
+            setBtn("btnGhSubir", esEdicion);
+            setBtn("btnGhGuardar", esEdicion);
+            setBtn("btnGhRefrescar", tieneBase);
+        }
+
+        function abrirModalSyncGitHub() {
+            document.getElementById("ghOwner").value = ghConfig.owner || "";
+            document.getElementById("ghRepo").value = ghConfig.repo || "";
+            document.getElementById("ghPath").value = ghConfig.path || DEFAULT_GH_CONFIG.path;
+            document.getElementById("ghBranch").value = ghConfig.branch || DEFAULT_GH_CONFIG.branch;
+            document.getElementById("ghToken").value = ghConfig.token || "";
+
+            ["ghOwner", "ghRepo", "ghPath", "ghBranch", "ghToken"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.oninput = actualizarEstadoModalGitHub;
+            });
+
+            const modo = tienePermisoEdicionGitHub() ? "Modo Edición" : "Modo Solo Lectura";
+            document.getElementById("ghEstadoTexto").textContent = ghConfig.sha
+                ? `Vinculado a ${ghConfig.owner}/${ghConfig.repo} (${ghConfig.path}@${ghConfig.branch}) · ${modo}`
+                : `Sin sincronizar aún · ${modo}`;
+
+            actualizarEstadoModalGitHub();
+            document.getElementById("modalSyncGitHub").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeModalSyncGitHub() {
+            document.getElementById("modalSyncGitHub").classList.add("hidden");
+        }
+
+        function closeModalOnBackdrop(e, id) {
+            if (e.target.id === id) document.getElementById(id).classList.add("hidden");
+        }
+
+        async function guardarYProbarGitHub() {
+            ghConfig.owner = document.getElementById("ghOwner").value.trim();
+            ghConfig.repo = document.getElementById("ghRepo").value.trim();
+            ghConfig.path = (document.getElementById("ghPath").value.trim() || DEFAULT_GH_CONFIG.path).replace(/^\/+/, "");
+            ghConfig.branch = document.getElementById("ghBranch").value.trim() || DEFAULT_GH_CONFIG.branch;
+            ghConfig.token = document.getElementById("ghToken").value.trim();
+            localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+            actualizarBadgeGitHub();
+            actualizarEstadoModalGitHub();
+
+            if (!tieneConfigLecturaGitHub()) {
+                showToast("Completa usuario, repositorio y ruta", true);
+                return;
+            }
+            if (!ghConfig.token) {
+                await descargarDesdeGitHub(true);
+                return;
+            }
+            const remoto = await descargarDesdeGitHub(false);
+            if (!remoto) await subirDatosAGitHub(true);
+        }
+
+        async function descargarDesdeGitHub(mostrarAlerta = false) {
+            if (!tieneConfigLecturaGitHub()) {
+                if (mostrarAlerta) showToast("Configura primero usuario, repo y ruta", true);
+                return false;
+            }
+            const encodedPath = rutaGitHubCodificada(ghConfig.path);
+            const branch = ghConfig.branch || DEFAULT_GH_CONFIG.branch;
+            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+            const headers = { Accept: "application/vnd.github+json" };
+            if (ghConfig.token) headers.Authorization = `Bearer ${ghConfig.token}`;
+
+            try {
+                const resp = await fetch(url, { headers, cache: "no-store" });
+                if (resp.status === 404) {
+                    if (mostrarAlerta) showToast("El archivo aún no existe en GitHub", true);
+                    return false;
+                }
+                if (resp.status === 401 || resp.status === 403) {
+                    if (mostrarAlerta) showToast("Acceso denegado en GitHub", true);
+                    return false;
+                }
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+                const json = await resp.json();
+                ghConfig.sha = json.sha;
+                localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+
+                const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ""))));
+                const paquete = JSON.parse(decoded);
+                const fuente = paquete?.data && Array.isArray(paquete.data.products) ? paquete.data : paquete;
+
+                if (fuente && Array.isArray(fuente.products)) {
+                    appData = normalizarAppData(fuente);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    selectedCategory = "Todas";
+                    renderCategoryFilters();
+                    renderCatalog();
+                    renderServices();
+                    if (isAdminLoggedIn) renderAdminPanel();
+                    aplicarModoSoloLecturaUI();
+                    if (mostrarAlerta) showToast("Catálogo actualizado desde GitHub");
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                console.error(err);
+                if (mostrarAlerta) showToast("Error al descargar desde GitHub", true);
+                return false;
+            }
+        }
+
+        function programarSubidaGitHub(delayMs = 700) {
+            if (!tienePermisoEdicionGitHub()) return;
+            clearTimeout(ghSyncTimer);
+            ghSyncTimer = setTimeout(() => subirDatosAGitHub(false), delayMs);
+        }
+
+        async function subirDatosAGitHub(mostrarAlerta = false) {
+            if (!tienePermisoEdicionGitHub()) {
+                if (mostrarAlerta) showToast("Modo solo lectura: agrega un token para subir", true);
+                return;
+            }
+            if (ghSubiendo) return;
+            ghSubiendo = true;
+            actualizarBadgeGitHub();
+
+            const encodedPath = rutaGitHubCodificada(ghConfig.path);
+            const branch = ghConfig.branch || DEFAULT_GH_CONFIG.branch;
+            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}`;
+            const payload = { _v: SCHEMA_VERSION, data: appData, actualizadoEn: Date.now() };
+            const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+
+            try {
+                if (!ghConfig.sha) {
+                    const check = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, {
+                        headers: { Authorization: `Bearer ${ghConfig.token}`, Accept: "application/vnd.github+json" },
+                        cache: "no-store"
+                    });
+                    if (check.ok) {
+                        const info = await check.json();
+                        ghConfig.sha = info.sha;
+                    }
+                }
+                const body = {
+                    message: `Sync telefarmacia ${new Date().toISOString()}`,
+                    content: contentBase64,
+                    branch,
+                    ...(ghConfig.sha ? { sha: ghConfig.sha } : {})
+                };
+                const resp = await fetch(url, {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${ghConfig.token}`,
+                        Accept: "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const resJson = await resp.json();
+                ghConfig.sha = resJson.content?.sha || ghConfig.sha;
+                localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+                if (mostrarAlerta) showToast("Sincronizado con GitHub");
+            } catch (err) {
+                console.error(err);
+                if (mostrarAlerta) showToast("Error al subir a GitHub", true);
+            } finally {
+                ghSubiendo = false;
+                actualizarBadgeGitHub();
+            }
+        }
+
+        function aplicarModoSoloLecturaUI() {
+            const soloLectura = esModoSoloLecturaGitHub();
+            document.getElementById("bannerSoloLectura")?.classList.toggle("hidden", !soloLectura);
+            ["admin-edit-sections", "admin-service-form-card", "admin-import-label", "admin-reset-btn"].forEach(id => {
+                document.getElementById(id)?.classList.toggle("hidden", soloLectura);
+            });
+            document.querySelectorAll(".admin-mutation-btn").forEach(btn => {
+                btn.classList.toggle("hidden", soloLectura);
+            });
+        }
+
         // Inicialización
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById("current-year").textContent = new Date().getFullYear();
-            loadData();
+            cargarConfigGitHub();
+
+            const vinoConConfig = comprobarConfigHashGitHub();
+            const huboSyncURL = comprobarSincronizacionURL();
+            if (!huboSyncURL) loadData();
+
             loadCart();
             renderCategoryFilters();
             renderCatalog();
             renderServices();
             updateCartUI();
+            aplicarModoSoloLecturaUI();
             lucide.createIcons();
+
+            if (tieneConfigLecturaGitHub() && (vinoConConfig || !huboSyncURL)) {
+                await descargarDesdeGitHub(false);
+            }
         });
 
-        // Cargar y guardar en localStorage
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && tieneConfigLecturaGitHub() && !ghSubiendo) {
+                descargarDesdeGitHub(false);
+            }
+        });
+
         function loadData() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
-                    appData = JSON.parse(saved);
-                    if (!Array.isArray(appData.services)) {
-                        appData.services = JSON.parse(JSON.stringify(DEFAULT_DATA.services));
-                        saveData();
-                    }
+                    appData = normalizarAppData(JSON.parse(saved));
+                    if (!appData.services.length) appData.services = JSON.parse(JSON.stringify(DEFAULT_DATA.services));
                 } else {
                     appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                    saveData();
+                    saveData(false);
                 }
             } catch (e) {
                 appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             }
         }
 
-        function saveData() {
+        function saveData(sincronizar = true) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (sincronizar) programarSubidaGitHub();
         }
 
         function loadCart() {
             try {
                 const saved = localStorage.getItem(CART_KEY);
                 if (saved) cart = JSON.parse(saved);
-            } catch (e) {
-                cart = [];
-            }
+            } catch (e) { cart = []; }
         }
 
         function saveCart() {
             localStorage.setItem(CART_KEY, JSON.stringify(cart));
         }
 
-        // Notificación Toast
         function showToast(message, isError = false) {
             const toast = document.getElementById("toast");
             const msgEl = document.getElementById("toast-message");
             const iconEl = document.getElementById("toast-icon");
-
             msgEl.textContent = message;
             iconEl.setAttribute("data-lucide", isError ? "alert-circle" : "check-circle");
             iconEl.className = `w-5 h-5 ${isError ? "text-rose-400" : "text-emerald-400"}`;
             lucide.createIcons();
-
             toast.classList.remove("hidden");
-            setTimeout(() => {
-                toast.classList.remove("translate-y-4", "opacity-0");
-            }, 10);
-
+            setTimeout(() => toast.classList.remove("translate-y-4", "opacity-0"), 10);
             setTimeout(() => {
                 toast.classList.add("translate-y-4", "opacity-0");
                 setTimeout(() => toast.classList.add("hidden"), 300);
             }, 2800);
         }
 
-        // Cambio de pestañas
         function switchTab(tab) {
-            const views = ["catalog", "services", "admin"];
-            views.forEach(v => {
+            ["catalog", "services", "admin"].forEach(v => {
                 document.getElementById(`view-${v}`).classList.add("hidden");
                 const navBtn = document.getElementById(`nav-${v}`);
                 const mobBtn = document.getElementById(`mob-${v}`);
-                if (navBtn) {
-                    navBtn.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
-                }
-                if (mobBtn) {
-                    mobBtn.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500";
-                }
+                if (navBtn) navBtn.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                if (mobBtn) mobBtn.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-500";
             });
-
             document.getElementById(`view-${tab}`).classList.remove("hidden");
             const activeNav = document.getElementById(`nav-${tab}`);
             const activeMob = document.getElementById(`mob-${tab}`);
-            if (activeNav) {
-                activeNav.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white text-medical-700 shadow-sm";
-            }
-            if (activeMob) {
-                activeMob.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-medical-700 bg-white shadow-sm";
-            }
-
-            if (tab === "services") {
-                renderServices();
-            }
+            if (activeNav) activeNav.className = "nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-white text-medical-700 shadow-sm";
+            if (activeMob) activeMob.className = "mob-nav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-medical-700 bg-white shadow-sm";
+            if (tab === "services") renderServices();
             if (tab === "admin" && isAdminLoggedIn) {
                 renderAdminPanel();
+                aplicarModoSoloLecturaUI();
             }
             lucide.createIcons();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        // Formato moneda
         function formatMoney(val) {
             return "$" + Number(val).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // Normalizar texto (sin acentos y minúsculas)
         function normalizeText(str) {
             return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
 
-        // =========================================================
-        // CATÁLOGO
-        // =========================================================
         function renderCategoryFilters() {
             const container = document.getElementById("category-filters");
             const allCats = ["Todas", ...appData.categories];
             container.innerHTML = allCats.map(cat => {
                 const active = selectedCategory === cat;
-                return `
-                    <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-                        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
-                            active
-                                ? "bg-medical-600 text-white border-medical-600 shadow-sm"
-                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                        }">
-                        ${cat}
-                    </button>
-                `;
+                return `<button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${active ? "bg-medical-600 text-white border-medical-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}">${cat}</button>`;
             }).join("");
         }
 
@@ -847,24 +1123,18 @@
             const query = normalizeText(document.getElementById("search-input").value);
             const grid = document.getElementById("products-grid");
             const emptyState = document.getElementById("catalog-empty");
-
             const filtered = appData.products.filter(p => {
                 const matchCat = selectedCategory === "Todas" || p.category === selectedCategory;
-                const matchQuery = !query ||
-                    normalizeText(p.name).includes(query) ||
-                    normalizeText(p.description).includes(query) ||
-                    normalizeText(p.category).includes(query);
+                const matchQuery = !query || normalizeText(p.name).includes(query) || normalizeText(p.description).includes(query) || normalizeText(p.category).includes(query);
                 return matchCat && matchQuery;
             });
-
-            if (filtered.length === 0) {
+            if (!filtered.length) {
                 grid.innerHTML = "";
                 emptyState.classList.remove("hidden");
                 return;
             }
-
             emptyState.classList.add("hidden");
-            grid.innerHTML = filtered.map(p => createProductCardHTML(p)).join("");
+            grid.innerHTML = filtered.map(createProductCardHTML).join("");
             lucide.createIcons();
         }
 
@@ -873,20 +1143,16 @@
                 <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                     <div class="space-y-3">
                         <div class="flex justify-between items-start gap-2">
-                            <span class="text-[11px] font-semibold bg-medical-50 text-medical-700 px-2.5 py-1 rounded-lg">
-                                ${p.category}
-                            </span>
+                            <span class="text-[11px] font-semibold bg-medical-50 text-medical-700 px-2.5 py-1 rounded-lg">${p.category}</span>
                             ${p.requiresRx
                                 ? `<span class="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-lg flex items-center gap-1"><i data-lucide="file-text" class="w-3 h-3"></i> Receta</span>`
-                                : `<span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-lg">Venta libre</span>`
-                            }
+                                : `<span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-lg">Venta libre</span>`}
                         </div>
                         <div>
                             <h3 class="font-bold text-slate-900 text-base leading-snug">${p.name}</h3>
                             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${p.description}</p>
                         </div>
                     </div>
-
                     <div class="pt-4 mt-4 border-t border-slate-100 space-y-3">
                         <div class="flex items-center justify-between">
                             <div>
@@ -904,17 +1170,13 @@
                             Agregar al carrito
                         </button>
                     </div>
-                </article>
-            `;
+                </article>`;
         }
 
         function changeCardQty(id, delta) {
             const input = document.getElementById(`qty-${id}`);
             if (!input) return;
-            let val = parseInt(input.value) + delta;
-            if (val < 1) val = 1;
-            if (val > 99) val = 99;
-            input.value = val;
+            input.value = Math.min(99, Math.max(1, (parseInt(input.value) || 1) + delta));
         }
 
         function addToCartFromCard(id) {
@@ -924,56 +1186,40 @@
             if (input) input.value = 1;
         }
 
-        // =========================================================
-        // SERVICIOS DE SALUD
-        // =========================================================
         function renderServices() {
             const grid = document.getElementById("services-grid");
             const emptyState = document.getElementById("services-empty");
             const services = appData.services || [];
-
-            if (services.length === 0) {
+            if (!services.length) {
                 grid.innerHTML = "";
                 emptyState.classList.remove("hidden");
                 return;
             }
-
             emptyState.classList.add("hidden");
             grid.innerHTML = services.map(s => `
                 <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                     <div class="space-y-3">
-                        <div class="flex justify-between items-start gap-2">
-                            <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg flex items-center gap-1">
-                                <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
-                                Servicio de Salud
-                            </span>
-                        </div>
+                        <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                            <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i> Servicio de Salud
+                        </span>
                         <div>
                             <h3 class="font-bold text-slate-900 text-base leading-snug">${s.name}</h3>
                             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${s.description}</p>
                         </div>
                     </div>
-
                     <div class="pt-4 mt-4 border-t border-slate-100 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-[10px] text-slate-400 uppercase font-semibold block">Precio</span>
-                                <span class="text-xl font-bold text-slate-900">${formatMoney(s.price)}</span>
-                            </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Precio</span>
+                            <span class="text-xl font-bold text-slate-900">${formatMoney(s.price)}</span>
                         </div>
                         <button onclick="addToCart('${s.id}', 1)" class="w-full bg-medical-600 hover:bg-medical-700 text-white py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            Solicitar servicio
+                            <i data-lucide="plus" class="w-4 h-4"></i> Solicitar servicio
                         </button>
                     </div>
-                </article>
-            `).join("");
+                </article>`).join("");
             lucide.createIcons();
         }
 
-        // =========================================================
-        // CARRITO Y CHECKOUT
-        // =========================================================
         function findCatalogItem(id) {
             return appData.products.find(p => p.id === id) || (appData.services || []).find(s => s.id === id);
         }
@@ -981,14 +1227,9 @@
         function addToCart(itemId, qty = 1) {
             const itemData = findCatalogItem(itemId);
             if (!itemData) return;
-
             const existing = cart.find(item => item.id === itemId);
-            if (existing) {
-                existing.qty += qty;
-            } else {
-                cart.push({ id: itemId, qty });
-            }
-
+            if (existing) existing.qty += qty;
+            else cart.push({ id: itemId, qty });
             saveCart();
             updateCartUI();
             showToast(`${itemData.name} agregado al carrito`);
@@ -998,9 +1239,7 @@
             const item = cart.find(i => i.id === itemId);
             if (!item) return;
             item.qty += delta;
-            if (item.qty <= 0) {
-                cart = cart.filter(i => i.id !== itemId);
-            }
+            if (item.qty <= 0) cart = cart.filter(i => i.id !== itemId);
             saveCart();
             updateCartUI();
         }
@@ -1014,7 +1253,6 @@
         function toggleCart(open) {
             const backdrop = document.getElementById("cart-backdrop");
             const drawer = document.getElementById("cart-drawer");
-
             if (open) {
                 backdrop.classList.remove("hidden");
                 setTimeout(() => {
@@ -1024,9 +1262,7 @@
             } else {
                 backdrop.classList.add("opacity-0");
                 drawer.classList.add("translate-x-full");
-                setTimeout(() => {
-                    backdrop.classList.add("hidden");
-                }, 300);
+                setTimeout(() => backdrop.classList.add("hidden"), 300);
             }
         }
 
@@ -1036,18 +1272,15 @@
             const emptyState = document.getElementById("cart-empty-state");
             const checkoutForm = document.getElementById("checkout-form");
             const footer = document.getElementById("cart-footer");
+            badge.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
 
-            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-            badge.textContent = totalItems;
-
-            if (cart.length === 0) {
+            if (!cart.length) {
                 container.innerHTML = "";
                 emptyState.classList.remove("hidden");
                 checkoutForm.classList.add("hidden");
                 footer.classList.add("hidden");
                 return;
             }
-
             emptyState.classList.add("hidden");
             checkoutForm.classList.remove("hidden");
             footer.classList.remove("hidden");
@@ -1062,26 +1295,20 @@
                 return `
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center gap-3">
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5">
-                                <h5 class="text-sm font-bold text-slate-900 truncate">${p.name}</h5>
-                            </div>
+                            <h5 class="text-sm font-bold text-slate-900 truncate">${p.name}</h5>
                             <p class="text-xs text-slate-500">${formatMoney(p.price)} c/u ${isService ? "• Servicio" : ""}</p>
                             <div class="flex items-center gap-2 mt-2">
-                                <button onclick="updateCartItemQty('${p.id}', -1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-xs font-bold hover:bg-slate-100">-</button>
+                                <button onclick="updateCartItemQty('${p.id}', -1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 text-xs font-bold">-</button>
                                 <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
-                                <button onclick="updateCartItemQty('${p.id}', 1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center text-xs font-bold hover:bg-slate-100">+</button>
+                                <button onclick="updateCartItemQty('${p.id}', 1)" class="w-6 h-6 rounded-md bg-white border border-slate-200 text-xs font-bold">+</button>
                             </div>
                         </div>
                         <div class="text-right flex flex-col items-end gap-2">
                             <span class="text-sm font-bold text-slate-900">${formatMoney(lineTotal)}</span>
-                            <button onclick="removeFromCart('${p.id}')" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-colors" title="Eliminar">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                            <button onclick="removeFromCart('${p.id}')" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join("");
-
             document.getElementById("cart-subtotal").textContent = formatMoney(subtotal);
             document.getElementById("cart-total").textContent = formatMoney(subtotal + DELIVERY_FEE);
             lucide.createIcons();
@@ -1093,7 +1320,6 @@
             const phone = document.getElementById("order-phone").value.trim();
             const address = document.getElementById("order-address").value.trim();
             const notes = document.getElementById("order-notes").value.trim();
-
             let subtotal = 0;
             const lines = cart.map(item => {
                 const p = findCatalogItem(item.id);
@@ -1103,8 +1329,6 @@
                 subtotal += lt;
                 return `• ${item.qty}x ${p.name}${isService ? " (Servicio)" : ""} — ${formatMoney(lt)}`;
             }).filter(Boolean);
-
-            const total = subtotal + DELIVERY_FEE;
 
             lastOrderSummary =
 `🏥 *NUEVO PEDIDO - TELEFARMACIA QUIRÚRGICA*
@@ -1119,9 +1343,7 @@ ${lines.join("\n")}
 
 💵 Subtotal: ${formatMoney(subtotal)}
 🚚 Envío a domicilio: ${formatMoney(DELIVERY_FEE)}
-✅ *TOTAL A PAGAR: ${formatMoney(total)}*
-----------------------------------
-_Pedido sujeto a validación médica por el Cirujano General._`;
+✅ *TOTAL A PAGAR: ${formatMoney(subtotal + DELIVERY_FEE)}*`;
 
             document.getElementById("order-summary-text").textContent = lastOrderSummary;
             toggleCart(false);
@@ -1129,15 +1351,11 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             lucide.createIcons();
         }
 
-        function closeOrderModal() {
-            document.getElementById("order-modal").classList.add("hidden");
-        }
+        function closeOrderModal() { document.getElementById("order-modal").classList.add("hidden"); }
 
         function sendOrderWhatsApp() {
             const phone = WHATSAPP_PHONE.replace(/\D/g, "");
-            const url = `https://wa.me/${phone}?text=${encodeURIComponent(lastOrderSummary)}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lastOrderSummary)}`, "_blank", "noopener,noreferrer");
             closeOrderModal();
             cart = [];
             saveCart();
@@ -1145,27 +1363,24 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
         }
 
         function copyOrderSummary() {
-            const textarea = document.createElement("textarea");
-            textarea.value = lastOrderSummary;
-            document.body.appendChild(textarea);
-            textarea.select();
+            const ta = document.createElement("textarea");
+            ta.value = lastOrderSummary;
+            document.body.appendChild(ta);
+            ta.select();
             document.execCommand("copy");
-            document.body.removeChild(textarea);
+            ta.remove();
             showToast("Resumen copiado al portapapeles");
         }
 
-        // =========================================================
-        // PANEL DE ADMINISTRADOR
-        // =========================================================
         function handleAdminLogin(e) {
             e.preventDefault();
-            const pass = document.getElementById("admin-password-input").value;
-            if (pass === ADMIN_PASSWORD) {
+            if (document.getElementById("admin-password-input").value === ADMIN_PASSWORD) {
                 isAdminLoggedIn = true;
                 document.getElementById("admin-login-screen").classList.add("hidden");
                 document.getElementById("admin-dashboard").classList.remove("hidden");
                 document.getElementById("admin-password-input").value = "";
                 renderAdminPanel();
+                aplicarModoSoloLecturaUI();
                 showToast("Bienvenido, Doctor");
             } else {
                 showToast("Contraseña incorrecta", true);
@@ -1186,40 +1401,29 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             lucide.createIcons();
         }
 
-        // Categorías Admin
         function renderAdminCategories() {
-            const list = document.getElementById("admin-categories-list");
-            list.innerHTML = appData.categories.map((cat, idx) => `
+            document.getElementById("admin-categories-list").innerHTML = appData.categories.map((cat, idx) => `
                 <li class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-sm">
                     <span class="font-medium text-slate-700 truncate">${cat}</span>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="renameCategory(${idx})" class="p-1.5 text-slate-500 hover:text-medical-600 rounded-lg hover:bg-white" title="Renombrar">
-                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button onclick="deleteCategory(${idx})" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-white" title="Eliminar">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+                    <div class="flex items-center gap-1 shrink-0 admin-mutation-btn">
+                        <button onclick="renameCategory(${idx})" class="p-1.5 text-slate-500 hover:text-medical-600 rounded-lg hover:bg-white"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteCategory(${idx})" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-white"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
-                </li>
-            `).join("");
+                </li>`).join("");
         }
 
         function renderAdminProductCategorySelect() {
             const select = document.getElementById("prod-category");
-            const currentVal = select.value;
+            const cur = select.value;
             select.innerHTML = appData.categories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
-            if (appData.categories.includes(currentVal)) select.value = currentVal;
+            if (appData.categories.includes(cur)) select.value = cur;
         }
 
         function addCategory(e) {
             e.preventDefault();
             const input = document.getElementById("new-category-input");
             const name = input.value.trim();
-            if (!name) return;
-            if (appData.categories.includes(name)) {
-                showToast("Esa categoría ya existe", true);
-                return;
-            }
+            if (!name || appData.categories.includes(name)) return showToast("Categoría inválida o duplicada", true);
             appData.categories.push(name);
             input.value = "";
             saveData();
@@ -1231,12 +1435,10 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
         function renameCategory(idx) {
             const oldName = appData.categories[idx];
             const newName = prompt(`Renombrar categoría "${oldName}" a:`, oldName);
-            if (!newName || !newName.trim() || newName.trim() === oldName) return;
+            if (!newName?.trim() || newName.trim() === oldName) return;
             const trimmed = newName.trim();
             appData.categories[idx] = trimmed;
-            appData.products.forEach(p => {
-                if (p.category === oldName) p.category = trimmed;
-            });
+            appData.products.forEach(p => { if (p.category === oldName) p.category = trimmed; });
             if (selectedCategory === oldName) selectedCategory = trimmed;
             saveData();
             renderAdminPanel();
@@ -1247,11 +1449,7 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
 
         function deleteCategory(idx) {
             const cat = appData.categories[idx];
-            const inUse = appData.products.some(p => p.category === cat);
-            if (inUse) {
-                showToast("No puedes eliminar una categoría con productos asignados", true);
-                return;
-            }
+            if (appData.products.some(p => p.category === cat)) return showToast("Categoría en uso", true);
             appData.categories.splice(idx, 1);
             if (selectedCategory === cat) selectedCategory = "Todas";
             saveData();
@@ -1260,28 +1458,25 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             showToast("Categoría eliminada");
         }
 
-        // Productos Admin
         function saveProduct(e) {
             e.preventDefault();
             const id = document.getElementById("prod-id").value;
-            const name = document.getElementById("prod-name").value.trim();
-            const category = document.getElementById("prod-category").value;
-            const price = parseFloat(document.getElementById("prod-price").value);
-            const description = document.getElementById("prod-desc").value.trim();
-            const requiresRx = document.getElementById("prod-rx").checked;
-
+            const prod = {
+                id: id || ("p" + Date.now()),
+                name: document.getElementById("prod-name").value.trim(),
+                category: document.getElementById("prod-category").value,
+                price: parseFloat(document.getElementById("prod-price").value),
+                description: document.getElementById("prod-desc").value.trim(),
+                requiresRx: document.getElementById("prod-rx").checked
+            };
             if (id) {
                 const idx = appData.products.findIndex(p => p.id === id);
-                if (idx !== -1) {
-                    appData.products[idx] = { id, name, category, price, description, requiresRx };
-                }
+                if (idx !== -1) appData.products[idx] = prod;
                 showToast("Producto actualizado");
             } else {
-                const newId = "p" + Date.now();
-                appData.products.unshift({ id: newId, name, category, price, description, requiresRx });
+                appData.products.unshift(prod);
                 showToast("Producto agregado al catálogo");
             }
-
             cancelEditProduct();
             saveData();
             renderAdminPanel();
@@ -1297,21 +1492,15 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             document.getElementById("prod-price").value = p.price;
             document.getElementById("prod-desc").value = p.description;
             document.getElementById("prod-rx").checked = !!p.requiresRx;
-
-            document.getElementById("product-form-title").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-medical-600"></i> Editar Producto`;
             document.getElementById("save-product-btn-text").textContent = "Actualizar Producto";
             document.getElementById("cancel-edit-btn").classList.remove("hidden");
-            lucide.createIcons();
-            document.getElementById("product-form").scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
         function cancelEditProduct() {
             document.getElementById("product-form").reset();
             document.getElementById("prod-id").value = "";
-            document.getElementById("product-form-title").innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i> Agregar Medicamento o Insumo`;
             document.getElementById("save-product-btn-text").textContent = "Guardar Producto";
             document.getElementById("cancel-edit-btn").classList.add("hidden");
-            lucide.createIcons();
         }
 
         function deleteProduct(id) {
@@ -1326,49 +1515,38 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
         }
 
         function renderAdminProductsTable() {
-            const tbody = document.getElementById("admin-products-table");
             document.getElementById("admin-prod-count").textContent = appData.products.length;
-
-            tbody.innerHTML = appData.products.map(p => `
-                <tr class="hover:bg-slate-50 transition-colors">
+            document.getElementById("admin-products-table").innerHTML = appData.products.map(p => `
+                <tr class="hover:bg-slate-50">
                     <td class="py-3 px-4 font-semibold text-slate-900">${p.name}</td>
                     <td class="py-3 px-4"><span class="text-xs bg-medical-50 text-medical-700 px-2 py-0.5 rounded-lg font-medium">${p.category}</span></td>
                     <td class="py-3 px-4 font-medium">${formatMoney(p.price)}</td>
                     <td class="py-3 px-4">${p.requiresRx ? '<span class="text-xs text-amber-700 font-semibold">Sí</span>' : '<span class="text-xs text-slate-400">No</span>'}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <button onclick="editProduct('${p.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1" title="Editar">
-                            <i data-lucide="edit-2" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Eliminar">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                    <td class="py-3 px-4 text-right whitespace-nowrap admin-mutation-btn">
+                        <button onclick="editProduct('${p.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </td>
-                </tr>
-            `).join("");
+                </tr>`).join("");
         }
 
-        // Servicios Admin
         function saveService(e) {
             e.preventDefault();
             const id = document.getElementById("serv-id").value;
-            const name = document.getElementById("serv-name").value.trim();
-            const price = parseFloat(document.getElementById("serv-price").value);
-            const description = document.getElementById("serv-desc").value.trim();
-
+            const serv = {
+                id: id || ("s" + Date.now()),
+                name: document.getElementById("serv-name").value.trim(),
+                price: parseFloat(document.getElementById("serv-price").value),
+                description: document.getElementById("serv-desc").value.trim()
+            };
             if (!Array.isArray(appData.services)) appData.services = [];
-
             if (id) {
                 const idx = appData.services.findIndex(s => s.id === id);
-                if (idx !== -1) {
-                    appData.services[idx] = { id, name, price, description };
-                }
+                if (idx !== -1) appData.services[idx] = serv;
                 showToast("Servicio actualizado");
             } else {
-                const newId = "s" + Date.now();
-                appData.services.unshift({ id: newId, name, price, description });
+                appData.services.unshift(serv);
                 showToast("Servicio agregado");
             }
-
             cancelEditService();
             saveData();
             renderAdminPanel();
@@ -1382,21 +1560,15 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             document.getElementById("serv-name").value = s.name;
             document.getElementById("serv-price").value = s.price;
             document.getElementById("serv-desc").value = s.description;
-
-            document.getElementById("service-form-title").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-medical-600"></i> Editar Servicio`;
             document.getElementById("save-service-btn-text").textContent = "Actualizar Servicio";
             document.getElementById("cancel-edit-service-btn").classList.remove("hidden");
-            lucide.createIcons();
-            document.getElementById("service-form").scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
         function cancelEditService() {
             document.getElementById("service-form").reset();
             document.getElementById("serv-id").value = "";
-            document.getElementById("service-form-title").innerHTML = `<i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i> Agregar Servicio de Salud`;
             document.getElementById("save-service-btn-text").textContent = "Guardar Servicio";
             document.getElementById("cancel-edit-service-btn").classList.add("hidden");
-            lucide.createIcons();
         }
 
         function deleteService(id) {
@@ -1414,35 +1586,27 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             const tbody = document.getElementById("admin-services-table");
             const services = appData.services || [];
             document.getElementById("admin-serv-count").textContent = services.length;
-
-            if (services.length === 0) {
+            if (!services.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-slate-400 text-xs">No hay servicios registrados aún.</td></tr>`;
                 return;
             }
-
             tbody.innerHTML = services.map(s => `
-                <tr class="hover:bg-slate-50 transition-colors">
+                <tr class="hover:bg-slate-50">
                     <td class="py-3 px-4 font-semibold text-slate-900">${s.name}</td>
                     <td class="py-3 px-4 font-medium">${formatMoney(s.price)}</td>
                     <td class="py-3 px-4 text-xs text-slate-500 max-w-xs">${s.description}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">
-                        <button onclick="editService('${s.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1" title="Editar">
-                            <i data-lucide="edit-2" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="deleteService('${s.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Eliminar">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                    <td class="py-3 px-4 text-right whitespace-nowrap admin-mutation-btn">
+                        <button onclick="editService('${s.id}')" class="p-1.5 text-medical-600 hover:bg-medical-50 rounded-lg mr-1"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deleteService('${s.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </td>
-                </tr>
-            `).join("");
+                </tr>`).join("");
         }
 
-        // Exportar / Importar JSON para GitHub Pages
         function exportCatalogJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
             const a = document.createElement("a");
-            a.setAttribute("href", dataStr);
-            a.setAttribute("download", "catalogo-telefarmacia.json");
+            a.href = dataStr;
+            a.download = "catalogo-telefarmacia.json";
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -1453,12 +1617,11 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = e => {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (Array.isArray(parsed.categories) && Array.isArray(parsed.products)) {
-                        if (!Array.isArray(parsed.services)) parsed.services = [];
-                        appData = parsed;
+                        appData = normalizarAppData(parsed);
                         saveData();
                         renderCategoryFilters();
                         renderCatalog();
@@ -1468,9 +1631,7 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
                     } else {
                         showToast("El archivo JSON no tiene el formato válido", true);
                     }
-                } catch (err) {
-                    showToast("Error al leer el archivo JSON", true);
-                }
+                } catch { showToast("Error al leer el archivo JSON", true); }
             };
             reader.readAsText(file);
             event.target.value = "";
@@ -1485,87 +1646,67 @@ _Pedido sujeto a validación médica por el Cirujano General._`;
             renderServices();
             renderAdminPanel();
             showToast("Catálogo demo restaurado");
+        }
+
+        // PWA Install
         let deferredPrompt = null;
-const PWA_DISMISSED_KEY = "telefarmacia_pwa_dismissed_v1";
+        const PWA_DISMISSED_KEY = "telefarmacia_pwa_dismissed_v1";
 
-function isAppInstalled() {
-    return (
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.matchMedia("(display-mode: fullscreen)").matches ||
-        window.navigator.standalone === true
-    );
-}
-
-function isIosSafari() {
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isIos = /iphone|ipad|ipod/.test(ua);
-    const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
-    return isIos && isSafari;
-}
-
-function updateInstallUI() {
-    const banner = document.getElementById("pwa-install-banner");
-    const installBtn = document.getElementById("pwa-install-btn");
-    const textEl = document.getElementById("pwa-install-text");
-    if (!banner || !installBtn || !textEl) return;
-
-    // Si ya está instalada o el usuario cerró el aviso en esta sesión/dispositivo, ocultar todo
-    if (isAppInstalled() || localStorage.getItem(PWA_DISMISSED_KEY) === "1") {
-        banner.classList.add("hidden");
-        return;
-    }
-
-    if (deferredPrompt) {
-        textEl.innerHTML = "Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.";
-        installBtn.classList.remove("hidden");
-        banner.classList.remove("hidden");
-    } else if (isIosSafari()) {
-        // iOS no dispara beforeinstallprompt; se oculta el botón nativo y se muestra guía breve
-        textEl.innerHTML = "En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.";
-        installBtn.classList.add("hidden");
-        banner.classList.remove("hidden");
-    } else {
-        banner.classList.add("hidden");
-    }
-}
-
-async function installPWA() {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    if (outcome === "accepted") {
-        document.getElementById("pwa-install-banner")?.classList.add("hidden");
-    } else {
-        updateInstallUI();
-    }
-}
-
-function dismissInstallBanner() {
-    localStorage.setItem(PWA_DISMISSED_KEY, "1");
-    document.getElementById("pwa-install-banner")?.classList.add("hidden");
-}
-
-window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    if (isAppInstalled()) return;
-    deferredPrompt = e;
-    updateInstallUI();
-});
-
-window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    localStorage.removeItem(PWA_DISMISSED_KEY);
-    document.getElementById("pwa-install-banner")?.classList.add("hidden");
-    showToast("Telefarmacia instalada correctamente");
-});
-
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-        updateInstallUI();
-    });
-}}
+        function isAppInstalled() {
+            return window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.navigator.standalone === true;
+        }
+        function isIosSafari() {
+            const ua = window.navigator.userAgent.toLowerCase();
+            return /iphone|ipad|ipod/.test(ua) && /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
+        }
+        function updateInstallUI() {
+            const banner = document.getElementById("pwa-install-banner");
+            const installBtn = document.getElementById("pwa-install-btn");
+            const textEl = document.getElementById("pwa-install-text");
+            if (!banner || !installBtn || !textEl) return;
+            if (isAppInstalled() || localStorage.getItem(PWA_DISMISSED_KEY) === "1") return banner.classList.add("hidden");
+            if (deferredPrompt) {
+                textEl.innerHTML = "Instala <strong>Telefarmacia</strong> en tu dispositivo para acceso rápido.";
+                installBtn.classList.remove("hidden");
+                banner.classList.remove("hidden");
+            } else if (isIosSafari()) {
+                textEl.innerHTML = "En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.";
+                installBtn.classList.add("hidden");
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
+        }
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (outcome === "accepted") document.getElementById("pwa-install-banner")?.classList.add("hidden");
+            else updateInstallUI();
+        }
+        function dismissInstallBanner() {
+            localStorage.setItem(PWA_DISMISSED_KEY, "1");
+            document.getElementById("pwa-install-banner")?.classList.add("hidden");
+        }
+        window.addEventListener("beforeinstallprompt", e => {
+            e.preventDefault();
+            if (isAppInstalled()) return;
+            deferredPrompt = e;
+            updateInstallUI();
+        });
+        window.addEventListener("appinstalled", () => {
+            deferredPrompt = null;
+            localStorage.removeItem(PWA_DISMISSED_KEY);
+            document.getElementById("pwa-install-banner")?.classList.add("hidden");
+            showToast("Telefarmacia instalada correctamente");
+        });
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+                updateInstallUI();
+            });
+        }
     </script>
 </body>
 </html>
