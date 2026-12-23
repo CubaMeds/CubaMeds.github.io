@@ -8,16 +8,7 @@
       "Jeringas y Sondas",
       "Postoperatorio"
     ],
-    "products": [
-      {
-        "id": "p1798068287972",
-        "name": "Jdjfkf",
-        "category": "Analgésicos",
-        "price": 565,
-        "description": "Jdfjfk",
-        "requiresRx": false
-      }
-    ],
+    "products": [],
     "services": [
       {
         "id": "s1",
@@ -39,5 +30,5 @@
       }
     ]
   },
-  "actualizadoEn": 1798068594236
+  "actualizadoEn": 1798069113245
 }
