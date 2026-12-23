@@ -131,14 +131,6 @@
             </button>
         </div>
     </header>
-
-    <!-- Banner Modo Solo Lectura GitHub -->
-    <div id="bannerSoloLectura" class="hidden bg-sky-900 text-white border-b border-sky-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <span>👁️ <strong>Modo Solo Lectura:</strong> Catálogo sincronizado desde GitHub. Añade un Token en Administrador → ☁️ Sync GitHub para editar.</span>
-            <button type="button" onclick="descargarDesdeGitHub(true)" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1 rounded-lg">
-                🔄 Actualizar
-            </button>
         </div>
     </div>
 
@@ -590,8 +582,8 @@
 
         // Configuración pública por defecto (todos leen de aquí sin configurar nada)
         const DEFAULT_GH_CONFIG = {
-            owner: "TU_USUARIO",
-            repo: "TU_REPO",
+            owner: "CubaMeds",
+            repo: "CubaMeds.github.io",
             path: "catalogo-telefarmacia.json",
             branch: "main",
             token: "",
