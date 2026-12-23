@@ -9,20 +9,7 @@
       "Postoperatorio"
     ],
     "products": [],
-    "services": [
-      {
-        "id": "s2",
-        "name": "Retiro de puntos de sutura",
-        "price": 250,
-        "description": "Procedimiento estéril y seguro para retiro de suturas postoperatorias con revisión médica."
-      },
-      {
-        "id": "s3",
-        "name": "Colocación o cambio de sonda vesical",
-        "price": 450,
-        "description": "Instalación con técnica aséptica por personal capacitado (no incluye el costo de la sonda)."
-      }
-    ]
+    "services": []
   },
-  "actualizadoEn": 1798069132433
+  "actualizadoEn": 1798069134578
 }
